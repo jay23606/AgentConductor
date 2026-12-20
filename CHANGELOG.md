@@ -4,6 +4,17 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.3.2.0
+
+- Step 2 organizes agent roles into seven: **Research and analysis**, **Design**, **Development**, **Verification (review)** and **Testing**, then **Documentation** and **Knowledge assetization** under their own heading (#1358).
+- An **i** beside each role name opens a short description of that role's work (#1359).
+- Plan rules now reach the execution stage: the rules a plan was made with are recorded in its run's charter and guide coordinator reviews; a later edit applies from the next plan (#1360).
+- The Plan rules dialog has a collapsed **How far these rules reach the roles** note (#1365).
+- Required workspace and task fields are marked and checked before moving forward or saving (#1357).
+- The close mark of standard dialogs is centered on its hover background (#1366).
+- When a coordinator cannot run read-only, the message names the agent dialog section to fix and the options that differ from the standard arguments, and the agent dialog warns before saving such arguments (#1367).
+- The release walkthrough commits the step 7 baseline every time and no longer misreads an earlier notice in the tool-request step (#1312, #1368).
+
 ## v0.3.1.1
 
 - Verify models now re-probes every listed custom CLI model on demand, and the probe time limit is set per profile with a longer default; opening the dialog still reuses current results (#1352).
