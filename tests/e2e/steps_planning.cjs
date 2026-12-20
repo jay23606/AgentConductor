@@ -23,17 +23,17 @@ const steps = [
       await p.click('start-optimize-use', 'Use the optimized goal');
       await p.until(`q('start-goal').value.startsWith('Create one.txt, two.txt and three.txt, each')`, 'Goal replaced');
       await p.click('start-save', 'Save and go to step 2');
-      // The S5 reject left its stray plan notes in the repository (#1326), and a Finder file joins
-      // them: the clean-baseline dialog first offers to ignore the OS file, then to commit the rest.
+      // A note the operator has not committed, and a Finder file: the clean-baseline dialog first
+      // offers to ignore the OS file, then to commit the rest.
+      fs.writeFileSync(path.join(context.work, 'repo', 'operator-note.md'), 'not committed yet\n');
       fs.writeFileSync(path.join(context.work, 'repo', '.DS_Store'), 'finder');
       await p.until(`visible(q('start-roles-next'))`, 'step 2 shown');
       await p.click('start-roles-next', 'Save and go to step 3');
       await p.until(`q('start-baseline').open && visible(q('start-baseline-ignore'))`, 'baseline dialog offers to ignore the OS file', 60000);
       await p.click('start-baseline-ignore', 'Ignore OS files');
-      // Stray notes the task CLI left are moved out of the project (src/workflow/stray.rs); when none
-      // remain the dialog closes after the ignore, otherwise it lists them to commit.
-      const left = await p.until(`!q('start-baseline').open ? 'clean' : !visible(q('start-baseline-ignore')) && text(q('start-baseline-files')).includes('.custom-cli/') && 'listed'`, 'baseline dialog closes or lists the remaining changes', 30000);
-      if (left === 'listed') await p.click('start-baseline-commit', 'Commit and continue');
+      // The dialog closes while the app checks again, then reopens with the remaining changes.
+      await p.until(`q('start-baseline').open && !visible(q('start-baseline-ignore')) && text(q('start-baseline-files')).includes('operator-note.md')`, 'baseline dialog lists the uncommitted note', 30000);
+      await p.click('start-baseline-commit', 'Commit and continue');
       await p.until(`visible(q('start-run')) && !q('start-run').disabled`, 'plan ready to run', 120000);
       // Edit the first task's direction like a reviewer and save it.
       await p.run(`const field = q('start-tasks').querySelector('[data-key="prompt"]'); field.value = 'one.txt with a greeting'; field.dispatchEvent(new Event('input', {bubbles: true})); return true;`);
