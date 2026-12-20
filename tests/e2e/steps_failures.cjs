@@ -49,6 +49,8 @@ const steps = [
       await plan(p);
       await p.click('start-run', 'Approve and run');
       await runState(context, ['failed'], 180000);
+      // The persisted run may finish before the Room has opened and displayed its latest snapshot.
+      await p.until(`document.body.classList.contains('on-run') && text(q('run-state')) === acMessage('room.failed_031a8f')`, 'failed run shown in Room after automatic repair settles', 180000);
       // GitHub #1329: the rail lists only tasks; the Verify step opens the coordinator card, whose
       // composer takes a request while the run is not running.
       await p.until(`visible(q('start-tab-verify')) && !q('start-tab-verify').disabled`, 'Verify step offered', 30000);

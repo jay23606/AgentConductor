@@ -46,12 +46,13 @@ const steps = [
       await p.until(`text(q('selected-task')).startsWith('helper')`, 'three.txt now on helper');
       await p.click('set-effort', 'Set effort');
       // The effort job may still hold the run: the controller then refuses Resume with a notice.
-      for (let attempt = 0; ; attempt++) {
+      for (let attempt = 0; (await context.state()).run_state === 'stopped'; attempt++) {
+        if (attempt === 10) throw Error(`Resume did not start: ${await p.text('notice')}`);
         await p.until(`!q('resume').disabled`, 'Resume offered');
         await p.run(`q('notice').hidden = true; q('notice').textContent = '';`);
         await p.click('resume', 'Resume');
         const said = await p.until(`!q('notice').hidden && text(q('notice'))`, 'Resume answered', 15000).catch(() => '');
-        if (!String(said).includes(acBusy) || attempt === 10) break;
+        if (said && /error|refused/i.test(said) && !String(said).includes(acBusy) && !/run changed since review/i.test(said)) throw Error(`Resume refused: ${said}`);
         await new Promise(resolve => setTimeout(resolve, 2000));
       }
       await runState(context, ['waiting_approval'], 180000);

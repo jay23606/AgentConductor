@@ -84,8 +84,18 @@ const steps = [
       await p.run(`const field = q('start-tasks').querySelector('[data-key="test_command"]'); field.value = arg; field.dispatchEvent(new Event('input', {bubbles: true})); return true;`, check);
       await p.click('start-edit', 'Save plan edits');
       await p.until(`q('start-edit').disabled`, 'check edit saved', 30000);
+      const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+      const desktop=path.join(context.work,'home','.agentconductor','desktop');
+      const before=new Set(fs.readdirSync(desktop).filter(name=>/^run-/.test(name)&&!name.includes('.')));
       await p.click('start-run', 'Approve and run');
       await runState(context, ['waiting_approval'], 180000);
+      const runs=fs.readdirSync(desktop).filter(name=>/^run-/.test(name)&&!name.includes('.')&&!before.has(name));
+      if(runs.length!==1)throw Error('Expected one new run for recorded rules, got '+runs.length);
+      const base=path.join(desktop,runs[0]),rules=fs.readFileSync(base+'.plan-rules.md','utf8');
+      if(!rules.includes('Keep every change small.'))throw Error('Run did not retain the workspace plan rules');
+      const prompt=fs.readFileSync(path.join(base,'review-1','prompt.txt'),'utf8');
+      const digest=crypto.createHash('sha256').update(rules).digest('hex');
+      if(!prompt.includes('Plan rules the operator recorded')||!prompt.includes('Keep every change small.')||!prompt.includes(digest))throw Error('Coordinator review did not receive recorded rules and charter digest');
       const row = `[...document.querySelectorAll('#sessions .session-choice')].find(b => visible(b) && !b.closest('.final-step') && text(b).includes('one.txt'))`;
       await p.until(`(b => b && (b.click(), true))(${row})`, 'one.txt in the rail', 30000);
       const undo = `[...document.querySelectorAll('#activity button')].find(b => visible(b) && text(b) === acMessage('room.amendment_undo'))`;
