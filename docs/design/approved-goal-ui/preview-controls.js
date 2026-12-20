@@ -108,7 +108,8 @@ document.getElementById('goal-entry').addEventListener('input',event=>{
 });
 function saveWorkspacePreview(advance=true){
  const value=document.getElementById('goal-entry').value.trim();
- if(!value){document.getElementById('goal-entry').focus();return;}
+ if(advance&&window.allowWorkspaceAdvance&&!window.allowWorkspaceAdvance())return;
+ if(!value)return;
  const slug=document.getElementById('goal-slug-entry').value.trim();
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){document.getElementById('goal-slug-entry').focus();return;}
  if(workspaceGoals.some(goal=>goal.slug===slug&&goal.id!==selectedGoalId)){document.getElementById('goal-slug-entry').setCustomValidity('이미 사용 중인 slug입니다.');document.getElementById('goal-slug-entry').reportValidity();return;}
