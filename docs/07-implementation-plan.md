@@ -5404,6 +5404,8 @@ Trace: R-59 → DD-65 (coordinator chat runs read-only).
 
 ## #1368 Tool-requests walkthrough read a stale notice as a refusal
 
+Trace: DD-22 / DD-68 / DD-152 (release walkthrough, #1317).
+
 - [x] Plan: an earlier error notice stays 11 s, so the step took it for a busy refusal of its own decision and waited on a request it had already decided.
 - [x] Task: hide the notice before confirming each decision.
 - [x] Verify: the tool-requests and native-callback steps pass.
