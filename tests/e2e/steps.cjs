@@ -35,9 +35,16 @@ async function addAgent(p, context, {id, args, readOnly, provider = 'custom'}) {
   await p.until(`document.querySelector('#start-profiles .startup-profile[data-agent=${JSON.stringify(id)}]')`, `agent card ${id}`);
 }
 
-async function plan(p, files = ['one.txt', 'two.txt', 'three.txt']) {
+async function plan(p, files = ['one.txt', 'two.txt', 'three.txt'], checkRoleInfo = false) {
   if (!await p.run(`return visible(q('start-roles-next'));`)) await p.click('start-tab-team', 'step 2 tab');
   await p.until(`document.querySelectorAll('#start-roles tr[data-role]').length === 7`, 'seven role rows');
+  if (checkRoleInfo) {
+    const info = `document.querySelector('#start-roles .role-info[data-role="analysis"]')`;
+    await p.until(`(b=>b && (b.click(), true))(${info})`, 'role information opened');
+    await p.until(`visible(q('role-info-popover')) && q('role-info-popover').getAttribute('role') === 'dialog' && q('role-info-popover').querySelector('.role-info-text').textContent.trim().length > 0`, 'role information content');
+    await p.clickSelector('#role-info-popover .usage-close', 'Close role information');
+    await p.until(`!visible(q('role-info-popover')) && document.activeElement === ${info}`, 'role information closed and focus restored');
+  }
   await p.click('start-roles-next', 'Save and go to step 3');
   await p.until(`visible(q('start-run')) && !q('start-run').disabled`, 'plan ready to run', 120000);
   const tasks = await p.text('start-tasks');
@@ -144,7 +151,7 @@ const steps = [
   {
     name: 'goal1-plan',
     title: 'S1: keep the role defaults and let the coordinator draft the plan',
-    async run(context) { await dismissAbout(context.page); await plan(context.page, context.live ? ['one.txt'] : undefined); return 'plan ready'; },
+    async run(context) { await dismissAbout(context.page); await plan(context.page, context.live ? ['one.txt'] : undefined, true); return 'plan ready'; },
   },
   {
     name: 'goal1-run',
