@@ -92,7 +92,7 @@ async fn review_with(
     let initial = coordinators.select()?;
     let mut repository_lease = crate::leases::WorkspaceLease::acquire(&report.repo, dir)?;
     validate_checkpoints(&report, dir)?;
-    let (bundle, evidence_ids) = evidence::bundle(dir, &report)?;
+    let (bundle, evidence_ids, rules) = evidence::bundle(dir, &report)?;
     let source_binding = review_binding(&report)?;
     let evidence_hash = digest(&serde_json::to_vec(&bundle).map_err(|e| e.to_string())?);
     let retry_binding = digest(format!("{source_binding}:{evidence_hash}").as_bytes());
@@ -101,6 +101,7 @@ async fn review_with(
     let prompt = crate::prompt_form::review(
         operator,
         &serde_json::to_string_pretty(&bundle).map_err(|e| e.to_string())?,
+        rules.as_deref(),
     );
     let prompt = match pass {
         RepairPass::Retry(previous) => {

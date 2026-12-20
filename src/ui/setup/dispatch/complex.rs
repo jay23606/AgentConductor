@@ -210,6 +210,12 @@ impl Startup {
             let switch: crate::coordinator::fallback::Switch = read(&fallback)?;
             write(&run.with_extension("coordinator-planning.json"), &switch)?;
         }
+        crate::plan_rules::hand_to_run(&proposal.directory, &run, || {
+            crate::plan_rules::for_repository(
+                saved.config.plan_rules.as_deref(),
+                &saved.config.repository,
+            )
+        })?;
         workflow::set_auto_resume(&run, saved.config.auto_resume)?;
         workflow::set_auto_merge(&run, saved.config.auto_merge, &plan)?;
         let mut args = vec![

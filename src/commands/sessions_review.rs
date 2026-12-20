@@ -222,6 +222,9 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
                         phases_root: phases_root.map(Path::new),
                     },
                 ))?;
+                if let Some(rules) = &rules {
+                    agentconductor::plan_rules::record(Path::new(dir), rules)?;
+                }
                 println!(
                     "{}",
                     serde_json::json!({"plan":Path::new(dir).join("plan.json"),"plan_digest":plan_digest(&plan)?})

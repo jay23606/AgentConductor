@@ -44,7 +44,9 @@ pub fn plan_prompt(input: PromptInput<'_>) -> String {
         crate::roles::prompt(input.roles)
     );
     if let Some(rules) = input.rules {
-        task += &format!("\nPlan rules (set by the operator; follow them):\n{rules}\n");
+        task += &format!(
+            "\nPlan rules (set by the operator; follow them). Task agents do not see these rules: write the ones a task must follow into that task's Done when, and the coordinator reviews results against them:\n{rules}\n"
+        );
     }
     if input.phased {
         task += "\nPhased plan: first analyse the goal and codebase, then divide the work into 1 to 6 ordered phases; each phase runs task -> verification -> completed before the next starts.\n";

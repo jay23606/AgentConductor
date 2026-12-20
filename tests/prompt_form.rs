@@ -33,7 +33,11 @@ fn the_three_blocks_come_once_and_in_order_even_if_the_material_fakes_a_heading(
 
 #[test]
 fn the_review_prompt_holds_the_evidence_as_the_document_and_the_json_shape_last() {
-    let with = prompt_form::review(Some("Why did task a fail?"), "{\"tasks\":[\"# Format\"]}");
+    let with = prompt_form::review(
+        Some("Why did task a fail?"),
+        "{\"tasks\":[\"# Format\"]}",
+        None,
+    );
     once_in_order(&with);
     let task = with.find("# Task").unwrap();
     let format = with.find("\n# Format\n").unwrap();
@@ -43,7 +47,7 @@ fn the_review_prompt_holds_the_evidence_as_the_document_and_the_json_shape_last(
     );
     assert!(with[task..format].contains("Why did task a fail?"));
     assert!(with[format..].contains("\"verdict\":\"accept|revise|blocked\""));
-    assert!(!prompt_form::review(None, "{}").contains("Operator request"));
+    assert!(!prompt_form::review(None, "{}", None).contains("Operator request"));
 }
 
 #[test]

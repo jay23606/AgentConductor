@@ -1873,7 +1873,7 @@
   "room.review_auto_merged_note": "This Phase was merged automatically after verification passed, without a review round.",
   "startup.rules_scope_title": "How far these rules reach the roles",
   "startup.rules_scope_when": "When",
-  "startup.rules_scope_when_text": "Sent to the coordinator when a plan is made and when the next Phase is re-planned.",
+  "startup.rules_scope_when_text": "Sent to the coordinator when a plan is made and when the next Phase is re-planned. Coordinator reviews of a run started from that plan use the rules as they were when the plan was made; an edit applies from the next plan.",
   "startup.rules_scope_can": "You can set",
   "startup.rules_scope_can_text": "The order of work and how each role works. They are guidance; the app does not enforce them.",
   "startup.rules_scope_cannot": "You cannot change",

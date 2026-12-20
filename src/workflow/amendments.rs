@@ -69,7 +69,12 @@ pub(super) fn prepare(
             &change.add_dependencies,
         ) {
             Ok(amended) => amended,
-            Err(reason) => return refuse(format!("refused by the plan rules: {reason}"), true),
+            Err(reason) => {
+                return refuse(
+                    format!("refused by the plan structure checks: {reason}"),
+                    true,
+                );
+            }
         };
         if let Some(risk) = amended.risk {
             return refuse(risk, false);

@@ -876,7 +876,7 @@ open Goal and its text; the imported Goals are listed and opened from the Goal l
 never overwritten afterwards. The workspace config gains `plan_rules` (`null` = use global,
 otherwise the workspace text), exported in the settings JSON. The effective rules are
 appended to the planning prompt as operator rules. The window offers **Plan rules** with a
-global/workspace switch and an editor. GitHub #1365: a collapsed **How far these rules reach the roles** disclosure above the editor states when the rules are sent, that they guide but do not change the fixed role list (DD-55), and that step 2's agents and models take precedence.
+global/workspace switch and an editor. GitHub #1365: a collapsed **How far these rules reach the roles** disclosure above the editor states when the rules are sent, that they guide but do not change the fixed role list (DD-55), and that step 2's agents and models take precedence. GitHub #1360: the rules also reach coordinator reviews of the run started from that plan, as recorded when the plan was made.
 
 When `plan_rules` is `null`, append all `.md` files under the selected repository's
 `.agentconductor/plan-rules/` tree, recursively sorted by repository-relative path. Do not
@@ -1547,7 +1547,7 @@ The startup broker settles a failed or interrupted launch back to review only wh
 Trace: R-169 → BG-121 → SF-156 → UC-159 → FR-154/NFR-63 → QAS-165 → DDR-29 → DD-179. GitHub #149, user, 2026-10-22.
 
 ### DD-180 Charter as an audit record, drift as a pure function
-`guardrail::charter` builds the record, `run` writes it after the launch gate, `guardrail::drift` counts paths beyond it, `amendments::apply` escalates above `DRIFT_LIMIT`, the review evidence bundle carries the latest charter, and `recovery_apply` writes an updated charter. Decisions list charter records as judgments of kind charter.
+`guardrail::charter` builds the record, `run` writes it after the launch gate, `guardrail::drift` counts paths beyond it, `amendments::apply` escalates above `DRIFT_LIMIT`, the review evidence bundle carries the latest charter, and `recovery_apply` writes an updated charter. GitHub #1360: `charter(plan, run)` adds `plan_rules` and `plan_rules_sha256` from `<run>.plan-rules.md`, which `plan_rules::hand_to_run` writes at approval from the plan directory's `plan-rules.md` (recorded by the planner and the Phase re-plan, before the re-plan instruction is appended) or, for a plan made without the coordinator, from the rules in effect. The review bundle keeps only the digest; `prompt_form::review` puts the text, cut at 16 KiB with a marker, in the Task block. Runs from before #1360 have no rules and review as before. Decisions list charter records as judgments of kind charter.
 Trace: R-170 → BG-121 → SF-157 → UC-160 → FR-155/NFR-64 → QAS-166 → DDR-30 → DD-180. GitHub #149, user, 2026-10-22.
 
 ### DD-181 Test lifecycle handshakes use observable state

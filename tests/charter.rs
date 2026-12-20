@@ -39,7 +39,7 @@ async fn failed_run(
 #[test]
 fn drift_counts_the_paths_beyond_the_charter() {
     let (root, plan) = support::setup("shared");
-    let charter = guardrail::charter(&plan);
+    let charter = guardrail::charter(&plan, &root.join("run"));
     assert_eq!(charter["status"], "recorded");
     assert_eq!(charter["goal"], plan.goal.as_str());
     assert_eq!(charter["tasks"].as_array().unwrap().len(), plan.tasks.len());
