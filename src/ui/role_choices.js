@@ -41,7 +41,7 @@
   }
   function row(role,entries){
     const tr=node('tr');tr.dataset.role=role;
-    const title=node('td',()=>context.labels[role]);title.className='role-name';AC_I18N.bind(title,()=>context.labels[role],'title');tr.append(title);
+    const title=node('td');title.className='role-name';AC_I18N.bind(title,()=>context.labels[role],'title');title.append(node('span',()=>context.labels[role]));if(window.acRoleInfo)title.append(acRoleInfo.button(role,()=>context.labels[role]));tr.append(title);
     const a=node('select'),m=node('select'),e=node('select'),f=node('select'),fm=node('select'),fe=node('select');
     const fields=[['agent',a,'room.agent'],['model',m,'startup.model'],['effort',e,'room.effort'],['fallback',f,'choices.fallback'],['fallback-model',fm,'startup.model'],['fallback-effort',fe,'room.effort']];
     for(const [name,s,label] of fields){s.dataset.roleField=name;s.id='start-role-'+role+'-'+name;AC_I18N.bind(s,()=>context.labels[role]+' · '+message(label),'aria-label');}

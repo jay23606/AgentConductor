@@ -8,3 +8,8 @@
 #start-roles .role-group-heading th{display:block;padding:0 12px;font-size:13px;font-weight:600;color:var(--ink)}
 
 #start-roles .role-name{white-space:normal;overflow-wrap:anywhere;padding-inline-end:20px}
+/* GitHub #1359: the role description button beside each role name and its popup. */
+.role-info{display:inline-grid;place-items:center;width:16px;height:16px;margin-inline-start:6px;padding:0;border:1px solid var(--line-strong);border-radius:50%;background:transparent;color:var(--soft);font:italic 600 11px/1 Georgia,serif;vertical-align:1px;cursor:pointer}
+.role-info:hover,.role-info[aria-expanded=true]{background:var(--fill);color:var(--ink)}
+.role-info-popover .usage-heading{margin-bottom:8px}
+.role-info-text{margin:0;word-break:keep-all;font-size:13px;line-height:1.55;color:var(--soft);white-space:normal}

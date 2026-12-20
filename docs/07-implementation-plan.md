@@ -5408,3 +5408,12 @@ Trace: R-59 → DD-65 (coordinator chat runs read-only).
 - [x] Task: hide the notice before confirming each decision.
 - [x] Verify: the tool-requests and native-callback steps pass.
 - [x] Completed: submit with #1367 for 0.3.2.0.
+
+## #1359 Role descriptions beside the role names
+
+Trace: R-59 → DD-55 (the fixed role list).
+
+- [x] Plan: an "i" button beside each of the seven role names opens one reused description popup, following the quota popup; descriptions are interface text only and never enter the planning prompt.
+- [x] Task: Korean and English descriptions (documentation and knowledge differ); click, Enter and Space open it; Esc, outside click and × close it and return focus; one popup at a time, closing the quota popup; the approved mock shows the button.
+- [x] Verify: app parity check of all seven buttons, names, open and close paths and row heights in both themes and widths; approved mock recaptured.
+- [x] Completed: submit the issue-linked change for 0.3.2.0.

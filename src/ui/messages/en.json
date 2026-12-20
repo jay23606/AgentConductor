@@ -1882,5 +1882,14 @@
   "startup.rules_scope_agents_text": "Set in step 2, Agent roles. Where the rules differ, step 2 wins.",
   "native.coordinator_args_changed": "Coordinator {id} has arguments that differ from the standard ones, so its permission became '{mode}', which cannot run read-only. Options that differ: {options}. Restore the standard arguments in the agent's edit dialog.",
   "native.coordinator_callback_hint": "For native callback, restore the arguments, then turn on 'Route Claude tool decisions through AgentConductor' under 'Advanced CLI permissions and read-only arguments' in the same dialog.",
-  "startup.agent_permission_warning": "If you save, coordinator chat will not work when this agent is the coordinator. {reason} This agent list applies to every app workspace on this computer."
+  "startup.agent_permission_warning": "If you save, coordinator chat will not work when this agent is the coordinator. {reason} This agent list applies to every app workspace on this computer.",
+  "startup.role_info_open": "About {role}",
+  "startup.role_info_close": "Close description",
+  "startup.role_info_analysis": "Researches the goal and the current code, and sets out causes, constraints and options.",
+  "startup.role_info_design": "Decides the structure and how things work, and records those decisions.",
+  "startup.role_info_development": "Implements features and fixes defects.",
+  "startup.role_info_verification": "Reviews whether the result meets the goal and its completion conditions.",
+  "startup.role_info_testing": "Writes and runs tests to confirm the behavior.",
+  "startup.role_info_documentation": "Writes and updates project documents such as user manuals and design documents.",
+  "startup.role_info_knowledge": "Organizes knowledge and lessons verified in the work so they can be reused."
 }
