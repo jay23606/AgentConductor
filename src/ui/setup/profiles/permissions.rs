@@ -67,3 +67,38 @@ pub(crate) fn derive_permission(profile: &mut AgentProfile) {
     }
     .into();
 }
+
+/// GitHub #1367: before the agent dialog saves, the permission these arguments would get and
+/// why coordinator chat would then be refused (null when it works).
+pub(crate) fn permission_preview(bytes: &[u8]) -> Result<serde_json::Value, String> {
+    #[derive(serde::Deserialize)]
+    struct Preview {
+        id: String,
+        parser: crate::protocol::Provider,
+        executable: String,
+        args: Vec<String>,
+        callback: bool,
+        read_only_args: Option<Vec<String>>,
+    }
+    let ask: Preview = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
+    let Some(mut profile) = super::super::model::defaults()?
+        .profiles
+        .into_iter()
+        .find(|p| p.parser == ask.parser)
+    else {
+        return Ok(serde_json::json!({"blocked": null}));
+    };
+    profile.id = ask.id;
+    profile.executable = ask.executable;
+    profile.args = ask.args;
+    profile.read_only_args = ask.read_only_args;
+    profile.permission_mode = match (ask.parser, ask.callback) {
+        (crate::protocol::Provider::Claude, true) => "native_callback",
+        (crate::protocol::Provider::Claude, false) => "full_access",
+        _ => "unverified",
+    }
+    .into();
+    derive_permission(&mut profile);
+    let blocked = crate::coordinator::read_only_args(&profile, "prompt.txt").err();
+    Ok(serde_json::json!({"permission": profile.permission_mode, "blocked": blocked}))
+}

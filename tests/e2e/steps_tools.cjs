@@ -21,6 +21,8 @@ async function decide(p, label, wanted) {
   for (let busy = 0; ; busy++) {
     await p.until(`(b => b && (b.click(), true))(${button})`, `${wanted} offered`, 400000);
     await p.until(`q('decision-dialog').open`, `${wanted} asks to confirm`);
+    // GitHub #1368: an error notice stays 11 s, so an earlier busy refusal read as this one's and the retry waited on a decided request.
+    await p.run(`q('notice').hidden = true; return true;`);
     await p.click('dialog-confirm', `confirm ${wanted}`);
     const refused = await p.until(`!q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'))`, `${wanted} ended`, 5000).catch(() => '');
     if (!refused) return busy;
@@ -38,6 +40,12 @@ async function addClaude(p, id, executable) {
   await p.until(`q('start-args').value.trim().startsWith('[')`, 'Claude arguments filled', 30000);
   await p.run(`q('start-read-only-details').open = true; if (q('start-claude-callback').checked) q('start-claude-callback').click(); return true;`);
   await p.fill('start-executable', executable);
+  // GitHub #1367: an extra argument warns before saving that coordinator chat would be refused; restoring clears it.
+  const standard = await p.run(`return q('start-args').value;`);
+  await p.fill('start-args', JSON.stringify([...JSON.parse(standard), '--e2e-extra']));
+  await p.until(`!q('start-agent-permission-hint').hidden && text(q('start-agent-permission-hint')).includes(${JSON.stringify(id)})`, 'changed arguments warn before saving');
+  await p.fill('start-args', standard);
+  await p.until(`q('start-agent-permission-hint').hidden`, 'standard arguments clear the warning');
   await p.click('start-agent-apply', `save agent ${id}`);
   await p.until(`!q('start-agent-dialog').open`, `agent ${id} saved`);
 }

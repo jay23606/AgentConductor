@@ -121,7 +121,7 @@ pub(crate) fn derive_permissions(profiles: &mut [AgentProfile]) {
 }
 
 mod permissions;
-pub(crate) use permissions::derive_permission;
+pub(crate) use permissions::{derive_permission, permission_preview};
 
 /// Keeps private environment values and observed catalogs the page does not send back
 /// (DD-56/DD-57). A catalog survives only for the same agent ID, parser and executable.
