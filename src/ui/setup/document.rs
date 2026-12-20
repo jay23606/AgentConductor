@@ -51,6 +51,8 @@ pub(crate) fn document() -> Result<String, String> {
             concat!(
                 include_str!("../required_steps.js"),
                 "\n",
+                include_str!("../agent_permission_hint.js"),
+                "\n",
                 include_str!("../workspace_controls.js"),
                 "\n",
                 include_str!("../mcp.js")

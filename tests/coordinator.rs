@@ -222,6 +222,7 @@ fn the_refusals_are_in_both_message_catalogs() {
     for id in [
         "native.coordinator_not_read_only",
         "native.coordinator_bad_read_only_args",
+        "native.coordinator_args_changed",
     ] {
         let (en, ko) = (in_language("en", id), in_language("ko", id));
         assert_ne!(en, ko, "{id}");
@@ -235,8 +236,46 @@ fn the_refusals_are_in_both_message_catalogs() {
         in_language("en", "native.coordinator_not_read_only"),
         &[("id", "claude"), ("mode", "unverified")],
     );
+    // GitHub #1367: the refusal points at the agent dialog section that exists, not a "team settings" permission field.
     assert!(
-        en.contains("full access") && en.contains("another coordinator"),
+        en.contains("Advanced CLI permissions and read-only arguments")
+            && en.contains("another coordinator")
+            && !en.contains("team settings"),
         "{en}"
     );
+}
+
+#[test]
+fn a_claude_coordinator_with_an_extra_argument_names_the_option_and_the_callback_switch() {
+    // GitHub #1367: a hand-added flag turned the shared Claude agent into operator_auto_approve.
+    let mut profile: agentconductor::plan::AgentProfile =
+        serde_json::from_value(serde_json::json!({
+            "id": "claude", "executable": "/usr/local/bin/claude", "args": [], "parser": "claude",
+            "permission_mode": "operator_auto_approve"
+        }))
+        .unwrap();
+    profile.args = agentconductor::adapters::full_access_args(Provider::Claude).unwrap();
+    profile.args.push("--native-callback".into());
+    profile.args.push("--secret-value=abc".into());
+    let error = coordinator::read_only_args(&profile, "prompt.txt").unwrap_err();
+    assert!(
+        error.contains("--native-callback") && error.contains("--secret-value"),
+        "{error}"
+    );
+    assert!(
+        !error.contains("abc"),
+        "values stay out of the message: {error}"
+    );
+    assert!(
+        error.contains("native callback") || error.contains("native_callback"),
+        "{error}"
+    );
+    // A custom CLI has no standard arguments to compare, so it keeps the general guidance.
+    let custom: agentconductor::plan::AgentProfile = serde_json::from_value(serde_json::json!({
+        "id": "custom-cli", "executable": "custom-cli", "args": ["--x"], "parser": "custom",
+        "permission_mode": "operator_auto_approve"
+    }))
+    .unwrap();
+    let error = coordinator::read_only_args(&custom, "prompt.txt").unwrap_err();
+    assert!(!error.contains("--x"), "{error}");
 }

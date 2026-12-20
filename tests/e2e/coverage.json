@@ -208,6 +208,9 @@
   "report_bug": {
    "step": "help"
   },
+  "permission_preview": {
+   "step": "tool-requests"
+  },
   "resolve_executable": {
    "step": "agents"
   },

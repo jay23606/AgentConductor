@@ -74,10 +74,7 @@ pub(super) fn read_only_args_with_tools(
             .map(String::from),
         );
     } else if profile.permission_mode != "read_only" {
-        return Err(crate::ui::messages::render(
-            "native.coordinator_not_read_only",
-            &[("id", &profile.id), ("mode", &profile.permission_mode)],
-        ));
+        return Err(super::guidance::not_read_only(profile));
     }
     Ok(args)
 }

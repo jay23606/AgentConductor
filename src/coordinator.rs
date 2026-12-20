@@ -164,6 +164,7 @@ pub fn failure(label: &str, result: &process::ProcessResult) -> String {
 mod args;
 mod document;
 pub mod fallback;
+mod guidance;
 pub use args::{planning_args, read_only_args};
 pub(crate) use document::event_error;
 pub use document::{read_document, read_profile_document};

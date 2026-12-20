@@ -101,6 +101,9 @@ impl Room {
         {
             return self.update(update);
         }
+        if kind["kind"] == "permission_preview" {
+            return super::setup::permission_preview(bytes);
+        }
         // #130: where updates come from and are downloaded to.
         if matches!(
             kind["kind"].as_str(),

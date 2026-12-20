@@ -5392,3 +5392,19 @@ Trace: R-59 → DD-65, with the fixed role list of DD-55.
 - [x] Task: four labelled lines in Korean and English, closed each time the dialog opens.
 - [x] Verify: parity check of the closed and open states, the menu walkthrough step, and the manuals.
 - [x] Completed: submit the issue-linked change for 0.3.2.0.
+
+## #1367 Say why a coordinator cannot run read-only and where to fix it
+
+Trace: R-59 → DD-65 (coordinator chat runs read-only).
+
+- [x] Plan: the refusal names the section that exists in the agent dialog; for standard Claude and Codex agents it lists the option names that differ from the standard arguments (never their values) and, for Claude, the native callback switch.
+- [x] Task: the agent dialog previews the permission its arguments would get and warns before saving when coordinator chat would be refused, noting that the agent list is shared by every app workspace; saving stays allowed.
+- [x] Verify: coordinator refusal tests, both message catalogs, and the tool-requests walkthrough step adding and removing an extra argument.
+- [x] Completed: submit the issue-linked change for 0.3.2.0.
+
+## #1368 Tool-requests walkthrough read a stale notice as a refusal
+
+- [x] Plan: an earlier error notice stays 11 s, so the step took it for a busy refusal of its own decision and waited on a request it had already decided.
+- [x] Task: hide the notice before confirming each decision.
+- [x] Verify: the tool-requests and native-callback steps pass.
+- [x] Completed: submit with #1367 for 0.3.2.0.

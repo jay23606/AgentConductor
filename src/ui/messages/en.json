@@ -240,7 +240,7 @@
   "native.close_window": "Close Window",
   "native.coordinator_is_not_registered": "coordinator is not registered",
   "native.coordinator_not_registered": "coordinator not registered",
-  "native.coordinator_not_read_only": "coordinator {id} cannot be run read-only while its permission is {mode}; set its permission to full access or native callback in the team settings, give it read-only arguments in its agent settings, or choose another coordinator",
+  "native.coordinator_not_read_only": "Coordinator {id} cannot run read-only while its permission is '{mode}'. In the agent's edit dialog, enter the arguments that run this CLI without writes under 'Advanced CLI permissions and read-only arguments', or choose another coordinator.",
   "native.coordinator_bad_read_only_args": "coordinator {id} has read-only arguments that are empty or equal to its normal arguments; give the arguments that run it without writing",
   "native.copy": "Copy",
   "native.create_an_initial_commit_in_the_git_repository": "create an initial commit in the Git repository before planning",
@@ -1879,5 +1879,8 @@
   "startup.rules_scope_cannot": "You cannot change",
   "startup.rules_scope_cannot_text": "The role list. Writing it here does not add, rename or remove a role.",
   "startup.rules_scope_agents": "Agents and models",
-  "startup.rules_scope_agents_text": "Set in step 2, Agent roles. Where the rules differ, step 2 wins."
+  "startup.rules_scope_agents_text": "Set in step 2, Agent roles. Where the rules differ, step 2 wins.",
+  "native.coordinator_args_changed": "Coordinator {id} has arguments that differ from the standard ones, so its permission became '{mode}', which cannot run read-only. Options that differ: {options}. Restore the standard arguments in the agent's edit dialog.",
+  "native.coordinator_callback_hint": "For native callback, restore the arguments, then turn on 'Route Claude tool decisions through AgentConductor' under 'Advanced CLI permissions and read-only arguments' in the same dialog.",
+  "startup.agent_permission_warning": "If you save, coordinator chat will not work when this agent is the coordinator. {reason} This agent list applies to every app workspace on this computer."
 }

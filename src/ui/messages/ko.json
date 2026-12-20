@@ -240,7 +240,7 @@
   "native.close_window": "창 닫기",
   "native.coordinator_is_not_registered": "코디네이터가 등록되지 않았습니다",
   "native.coordinator_not_registered": "코디네이터가 등록되지 않았습니다",
-  "native.coordinator_not_read_only": "코디네이터 {id}은(는) 권한이 {mode}인 동안 읽기 전용으로 실행할 수 없습니다. 팀 설정에서 권한을 전체 권한(full access)이나 native callback으로 바꾸거나, 에이전트 설정에 읽기 전용 인수를 입력하거나, 다른 코디네이터를 고르세요",
+  "native.coordinator_not_read_only": "코디네이터 {id}은(는) 권한이 '{mode}'인 동안 읽기 전용으로 실행할 수 없습니다. 에이전트 편집 창의 '고급 CLI 권한 및 읽기 전용 인자'에 이 CLI를 쓰기 없이 실행하는 인수를 입력하거나, 다른 코디네이터를 고르세요.",
   "native.coordinator_bad_read_only_args": "코디네이터 {id}의 읽기 전용 인수가 비어 있거나 일반 인수와 같습니다. 쓰기 없이 실행하는 인수를 입력하세요",
   "native.copy": "복사",
   "native.create_an_initial_commit_in_the_git_repository": "계획하기 전에 Git 저장소에서 첫 커밋을 만드세요",
@@ -1879,5 +1879,8 @@
   "startup.rules_scope_cannot": "바꿀 수 없는 것",
   "startup.rules_scope_cannot_text": "역할 목록. 규칙에 적어도 역할이 추가되거나 이름이 바뀌거나 없어지지 않습니다.",
   "startup.rules_scope_agents": "에이전트와 모델",
-  "startup.rules_scope_agents_text": "2단계 에이전트 역할에서 정합니다. 규칙과 다르면 2단계 설정이 우선합니다."
+  "startup.rules_scope_agents_text": "2단계 에이전트 역할에서 정합니다. 규칙과 다르면 2단계 설정이 우선합니다.",
+  "native.coordinator_args_changed": "코디네이터 {id}의 인수가 기본값과 달라 권한이 '{mode}'(으)로 정해졌고, 이 권한으로는 읽기 전용으로 실행할 수 없습니다. 기본값과 다른 옵션: {options}. 에이전트 편집 창의 인자 칸을 기본값으로 되돌리세요.",
+  "native.coordinator_callback_hint": "native callback을 쓰려면 인자를 되돌린 뒤 같은 창의 '고급 CLI 권한 및 읽기 전용 인자'에서 'Claude 도구 결정을 AgentConductor에서 처리'를 켜세요.",
+  "startup.agent_permission_warning": "저장하면 이 에이전트를 코디네이터로 쓸 때 대화할 수 없습니다. {reason} 이 에이전트 목록은 이 컴퓨터의 모든 앱 워크스페이스에 적용됩니다."
 }

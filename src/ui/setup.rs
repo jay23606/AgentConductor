@@ -277,7 +277,7 @@ mod share;
 mod slug;
 mod snapshot;
 mod update_blockers;
-pub(crate) use profiles::{validate_catalog, validate_name, validate_profiles};
+pub(crate) use profiles::{permission_preview, validate_catalog, validate_name, validate_profiles};
 
 mod chat;
 mod chat_progress;
