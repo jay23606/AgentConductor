@@ -1788,8 +1788,6 @@ DD-143 / #898 budget bound: selection rounds and capacity/format retries share o
 DD-143 / #901: keep deny_unknown_fields and deserialize harmless inspect arguments as unit after explicit empty/null validation. Extract the selection contract to a small module to keep routing below300lines. Prompt each action with its actual fields; do not disable strict parsing globally or add a retry for this deterministic contract mismatch.
 
 
-DD-48 / DD-55 / DD-60 / #1357: use a shared field registry for Workspace, Agent roles, and Plan review. User-directed forward moves validate prerequisites and focus the first problem. Keep draft saves, backward navigation, system routing, and completed Goal browsing available. Validate plan edits in the displayed language before dispatch. Suspend validation during IME composition.
-
 DD-143 / DD-79 / #905 / #906: add a small Workspace controls helper using existing save/action paths and canonical MCP reference state. Both save buttons share busy guards; remind only after successful saves. Mirror invalid state onto anchored agent/model choice buttons. Keep preview dialog and routing ownership with Claude.
 
 

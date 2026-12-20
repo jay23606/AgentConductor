@@ -49,8 +49,6 @@ pub(crate) fn document() -> Result<String, String> {
             super::super::I18N,
             super::super::JS,
             concat!(
-                include_str!("../required_steps.js"),
-                "\n",
                 include_str!("../workspace_controls.js"),
                 "\n",
                 include_str!("../mcp.js")
