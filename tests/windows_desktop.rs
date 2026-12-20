@@ -50,7 +50,8 @@ while ((Get-Date) -lt $deadline -and -not ($heading -and $goal -and $save)) {
     $n = $e.Current.Name
     if ($n -ieq 'workspace settings') { $heading = $e }
     if ($n -eq 'Objective to achieve' -and $e.Current.ControlType.ProgrammaticName -eq 'ControlType.Edit') { $goal = $e }
-    if ($n -eq 'Save and go to step 2' -and $e.Current.ControlType.ProgrammaticName -eq 'ControlType.Button') { $save = $e }
+    # #1357: Save and go to step 2 stops at the empty working directory of a first run; Save keeps the draft.
+    if ($e.Current.AutomationId -eq 'start-save-only' -and $e.Current.ControlType.ProgrammaticName -eq 'ControlType.Button') { $save = $e }
   }
   if (-not ($heading -and $goal -and $save)) { Start-Sleep -Milliseconds 500 }
 }
