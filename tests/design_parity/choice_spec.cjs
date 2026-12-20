@@ -1,5 +1,4 @@
-// Intentional exception (design owner, #409): planning is informational; Workspace owns
-// coordinator/model. Five backend worker roles stay unchanged; follow-up #429/#430.
+// Workspace owns the coordinator and model. Step 2 configures the seven worker roles.
 // #409: compare field/list atoms at a fixed width and pixel-aligned fixture origin.
 // Shell geometry is #408; fractional parent placement must not change text rasterization.
 const props=['borderTopWidth','borderTopLeftRadius','paddingTop','paddingRight','paddingBottom','paddingLeft','backgroundColor','color','fontSize','fontFamily','fontWeight','lineHeight','letterSpacing'];

@@ -122,9 +122,8 @@ Click outside/Escape dismisses without changing the value; Escape restores focus
 through enabled options, Enter/Space select, and Tab dismisses to continue field navigation.
 A nested choice list consumes Escape before its containing slide-over.
 
-Step 1 offers coordinator Agent and Model side by side. Step 2 shows, per role:
-**Role | Agent | Model → Fallback agent | Fallback model**. The muted 18px arrow separates primary
-and alternate pairs. The UI display name is **Claude Code**; internal ID/CLI command stays `claude`.
+Step 1 offers coordinator Agent and Model side by side. Step 2 shows research and analysis, design, development, verification (review) and testing in that order. A shared documentation and knowledge assetization heading groups the separate documentation and knowledge assetization rows.
+Each of the seven rows shows **Role | Agent | Model | Effort → Fallback agent | Fallback model | Fallback Effort**. The muted 18px arrow separates the primary and fallback controls. The UI display name is **Claude Code**; internal ID/CLI command stays `claude`.
 Fallback must remain available, including self-hosted CLI choices. No fallback disables its model field.
 Do not allow the primary agent as its own fallback; validate fallback cycles/availability in the backend.
 Preserve the existing agent-profile fallback and model behavior when adding Goal-specific overrides.

@@ -55,7 +55,11 @@ fn main() {
             println!("dependency consistency passed");
         }
         Some("plan-phases") => mock_phase_plan::plan(),
-        Some("plan") | Some("plan-hostile") | Some("plan-roles") | Some("plan-slow") => {
+        Some("plan")
+        | Some("plan-hostile")
+        | Some("plan-roles")
+        | Some("plan-new-roles")
+        | Some("plan-slow") => {
             let mut prompt = String::new();
             std::io::stdin().read_to_string(&mut prompt).unwrap();
             if std::env::args().nth(1).as_deref() == Some("plan-hostile") {
@@ -80,13 +84,15 @@ fn main() {
                     print!(",");
                 }
                 // DD-55 fixture: declare roles when asked to follow role rules.
-                let role = if std::env::args().nth(1).as_deref() == Some("plan-roles") {
-                    format!(
-                        ",\"role\":\"{}\"",
-                        ["development", "testing", "documentation"][i]
-                    )
-                } else {
+                let role = match std::env::args().nth(1).as_deref() {
+                    Some("plan-roles") => ["development", "testing", "documentation"][i],
+                    Some("plan-new-roles") => ["analysis", "design", "documentation"][i],
+                    _ => "",
+                };
+                let role = if role.is_empty() {
                     String::new()
+                } else {
+                    format!(",\"role\":\"{role}\"")
                 };
                 print!(
                     "{{\"id\":\"task-{i}\",\"agent\":\"mock\",\"prompt\":\"{path}\",\"paths\":[\"{path}\"],\"depends_on\":[],\"test_command\":[\"git\",\"diff\",\"--check\"]{role}}}"

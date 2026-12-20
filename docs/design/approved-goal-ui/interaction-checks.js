@@ -78,11 +78,11 @@
  openProfileEditor('claude');const providerButton=nativeSelectionButtons.get(profileField('provider'));providerButton.click();check('choice menu belongs to active modal',!selectionMenu.hidden&&selectionMenu.closest('dialog')===profileDialog);closeSelectionMenu();await closeDialog(profileDialog,'cancel');
  i=3;show();openClosePreview();const closing=document.getElementById('close-run-dialog');check('close default keeps background',closing.open&&document.activeElement.value==='keep');await closeDialog(closing,'cancel');check('close cancel recorded safely',document.documentElement.dataset.lastCloseChoice==='cancel');
  openClosePreview();await closeDialog(closing,'keep');check('background choice does not stop preview',document.documentElement.dataset.lastCloseChoice==='keep');openClosePreview();await closeDialog(closing,'stop');check('stop choice only simulates close',document.documentElement.dataset.lastCloseChoice==='stop');
- const priorCoordinator=JSON.stringify(workspaceCoordinator);
+ const priorCoordinator=JSON.stringify(workspaceCoordinator),priorRoles=JSON.stringify(roleAssignments);
  openAssignmentPicker('coordinator','agent');check('Claude Code display name',[...document.querySelectorAll('#assignment-options button')].some(button=>button.dataset.value==='claude'&&button.textContent.includes('Claude Code')));
  closeSelectionMenu(true);check('dismiss preserves assignment',JSON.stringify(workspaceCoordinator)===priorCoordinator);
  openAssignmentPicker('coordinator','agent');document.querySelector('#assignment-options [data-value="claude"]').click();
- check('coordinator selection immediate',selectionMenu.hidden&&workspaceCoordinator.agent==='claude'&&roleAssignments[0].agent==='claude');
+ check('coordinator selection immediate',selectionMenu.hidden&&workspaceCoordinator.agent==='claude'&&JSON.stringify(roleAssignments)===priorRoles);
  openAssignmentPicker('coordinator','model');check('agent-specific model catalog',!!document.querySelector('#assignment-options [data-value="sonnet"]'));
  document.querySelector('#assignment-options [data-value="sonnet"]').click();check('model selection immediate',workspaceCoordinator.model==='sonnet');
  i=1;show();openAssignmentPicker('role-1','fallback');

@@ -129,7 +129,14 @@ fn workspace_saves_valid_rules_and_passes_them_to_planning() {
         save(serde_json::json!({"testing":["nobody"]})).is_err(),
         "unregistered agent"
     );
-    save(serde_json::json!({"development":["mock"],"testing":["mock"],"documentation":["mock"],"verification":["planner"]})).unwrap();
+    let six_agents = vec!["mock"; 6];
+    let error = save(serde_json::json!({"analysis":six_agents})).unwrap_err();
+    assert!(error.contains("more than five agents"), "{error}");
+    let legacy = serde_json::json!({
+        "development":["mock"], "testing":["mock"], "documentation":["mock"],
+        "verification":["planner"], "knowledge":["mock"]
+    });
+    save(legacy.clone()).unwrap();
     let snapshot = startup.dispatch(br#"{"kind":"snapshot"}"#).unwrap();
     assert_eq!(snapshot["config"]["roles"]["testing"][0]["agent"], "mock");
     let revision = snapshot["revision"].clone();
@@ -154,7 +161,11 @@ fn workspace_saves_valid_rules_and_passes_them_to_planning() {
     // GitHub #582 (#564): saving changed roles keeps the ready plan and moves its tasks to the agents the roles now allow.
     let before = ready["proposal"]["plan"]["tasks"][1]["agent"].clone();
     assert_eq!(before, "mock");
-    save(serde_json::json!({"development":["mock"],"testing":["planner"],"documentation":["mock"],"verification":["planner"]})).unwrap();
+    let mut updated = legacy;
+    updated["testing"] = serde_json::json!(["planner"]);
+    updated["analysis"] = serde_json::json!(["mock"]);
+    updated["design"] = serde_json::json!(["planner"]);
+    save(updated).unwrap();
     let after = startup.dispatch(br#"{"kind":"snapshot"}"#).unwrap();
     assert_eq!(after["proposal"]["phase"], "ready", "the plan is kept");
     let tasks = after["proposal"]["plan"]["tasks"].as_array().unwrap();

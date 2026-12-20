@@ -137,8 +137,9 @@ module.exports=[
   // GitHub #685: the Agent roles step against the mock's step 2.
   ...[
     ['roles-header', ['fontSize', 'color', 'paddingTop', 'paddingLeft', 'borderTopWidth'], ['height', 'fontSize', 'color', 'paddingTop', 'paddingLeft', 'borderTopWidth'], '.role-choice-header', '#start-roles thead tr'],
-    ['roles-row', ['paddingTop', 'paddingLeft', 'borderTopWidth', 'borderTopLeftRadius', 'marginTop'], ['height', 'paddingTop', 'paddingLeft', 'borderTopWidth', 'borderTopLeftRadius', 'marginTop'], '.role-choice-row', '#start-roles tbody tr:not(.role-planning)'],
-    ['roles-name', ['fontSize', 'fontWeight'], ['fontSize', 'fontWeight'], '.role-choice-row .t', '#start-roles tbody tr:not(.role-planning) td:first-child'],
+    ['roles-row', ['paddingTop', 'paddingLeft', 'borderTopWidth', 'borderTopLeftRadius', 'marginTop'], ['height', 'paddingTop', 'paddingLeft', 'borderTopWidth', 'borderTopLeftRadius', 'marginTop'], '.role-choice-row', '#start-roles tbody tr[data-role]'],
+    ['roles-name', ['fontSize', 'fontWeight'], ['fontSize', 'fontWeight'], '.role-choice-row .t', '#start-roles tbody tr[data-role] td:first-child'],
+    ['roles-group-heading', ['fontSize', 'fontWeight', 'color'], ['fontSize', 'fontWeight', 'color', 'paddingLeft'], '.role-group-heading', '#start-roles .role-group-heading th'],
     ['roles-title', ['fontSize', 'fontWeight'], ['height', 'fontSize', 'fontWeight'], '.main>.card[data-show="i"] h2, .card[data-show="i"] h2', '#start-roles-title'],
   ].map(([name, props, keys, mock, app]) => ({ name, props, keys, pixel: false,
     mock: { url: '?theme=light#1', selector: mock },
@@ -188,7 +189,7 @@ module.exports=[
     app: { setup: "SIM.home.proposal=SIM.proposal('ready');", run: "document.getElementById('start-tab-review').click()", selector: app } })),
   { name: 'step-card-reaches-status-bar', app: {}, assert: "Math.round(document.getElementById('start-panel-workspace').getBoundingClientRect().bottom) === Math.round(document.querySelector('footer.statusbar').getBoundingClientRect().top)" },
   { name: 'workspace-footer-order', app: {}, assert: "[...document.querySelector('#start-panel-workspace .startup-actions').children].map(c => c.id).join() === 'start-save-note,start-discard,start-save-only,start-save'" },
-  { name: 'roles-no-planning-row', app: { run: "document.getElementById('start-tab-team').click()" }, assert: "!document.querySelector('#start-roles .role-planning') && getComputedStyle(document.getElementById('start-discard')).display === 'none'" },
+  { name: 'roles-seven-rows', app: { run: "document.getElementById('start-tab-team').click()" }, assert: "[...document.querySelectorAll('#start-roles tr[data-role]')].map(row=>row.dataset.role).join() === 'analysis,design,development,verification,testing,documentation,knowledge' && !document.querySelector('#start-roles .role-planning') && getComputedStyle(document.getElementById('start-discard')).display === 'none'" },
   { name: 'plan-edit-tools-wait-for-an-open-row', app: { setup: "SIM.home.proposal=SIM.proposal('ready');", run: "document.getElementById('start-tab-review').click()" }, assert: "['start-task-tools', 'start-edit', 'start-digest'].every(id => getComputedStyle(document.getElementById(id)).display === 'none') && getComputedStyle(document.querySelector('.plan-sources')).display === 'none'" },
   { name: 'plan-sources-row-is-not-in-the-mock', app: { setup: "SIM.home.proposal=SIM.proposal('ready');", run: "document.getElementById('start-tab-review').click(); document.querySelector('.startup-task')?.setAttribute('open', '')" }, assert: "!!document.querySelector('.startup-task[open]') && getComputedStyle(document.querySelector('.plan-sources')).display === 'none'" },
   { name: 'plan-sources-row-is-not-in-the-empty-plan', app: { setup: "SIM.home.proposal=null;", run: "document.getElementById('start-tab-review').click()" }, assert: "getComputedStyle(document.querySelector('.plan-sources')).display === 'none'" },

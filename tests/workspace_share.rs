@@ -167,6 +167,68 @@ fn export_is_safe_to_commit_and_import_reproduces_it_locally() {
 }
 
 #[test]
+fn shared_role_settings_support_new_and_legacy_roles() {
+    let (root, plan) = support::setup("shared");
+    let folder = root.join("repo");
+    let exe = Path::new(env!("CARGO_BIN_EXE_agentconductor"));
+    let source = Startup::open(&root.join("source"), exe).unwrap();
+    let target = Startup::open(&root.join("target"), exe).unwrap();
+    let new = serde_json::json!({
+        "analysis": [{"agent":"mock","effort":"high","fallback":false}],
+        "design": [{"agent":"mock","effort":"medium"}],
+        "development": [{"agent":"mock"}],
+        "verification": [{"agent":"mock"}],
+        "testing": [{"agent":"mock"}],
+        "documentation": [{"agent":"mock"}],
+        "knowledge": [{"agent":"mock"}]
+    });
+    mutate(
+        &source,
+        serde_json::json!({"kind":"save","config":{
+            "profiles":plan.agents,"repository":"","goal":"Goal","name":"Team","coordinator":"mock",
+            "workspace_mode":"shared","roles":new
+        }}),
+    )
+    .unwrap();
+    mutate(
+        &source,
+        serde_json::json!({"kind":"export_settings","folder":folder}),
+    )
+    .unwrap();
+    let path = folder.join(FILE);
+    let mut exported: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(exported["roles"], new);
+    let import = || {
+        mutate(
+            &target,
+            serde_json::json!({
+                "kind":"import_settings","folder":folder,"keep_verified":false
+            }),
+        )
+        .unwrap()
+    };
+    import();
+    assert_eq!(snapshot(&target)["config"]["roles"], new);
+
+    let mut legacy = new;
+    let roles = legacy.as_object_mut().unwrap();
+    roles.remove("analysis");
+    roles.remove("design");
+    exported["roles"] = serde_json::Value::Object(
+        roles
+            .keys()
+            .map(|role| (role.clone(), serde_json::json!(["mock"])))
+            .collect(),
+    );
+    std::fs::write(path, serde_json::to_vec(&exported).unwrap()).unwrap();
+    import();
+    assert_eq!(snapshot(&target)["config"]["roles"], legacy);
+    drop((source, target));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn workspace_menu_offers_export_and_import_with_preview() {
     let script = include_str!("../src/ui/startup.js");
     let html = include_str!("../src/ui/startup.html");
