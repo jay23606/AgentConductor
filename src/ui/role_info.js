@@ -1,6 +1,7 @@
 // GitHub #1359: an "i" button beside each role name opens that role's description; one popup is reused (quota_ring.js pattern).
 window.acRoleInfo = (() => {
   let popup = null, openRole = null, opener = null;
+  const TEXT = { analysis: 'startup.role_info_analysis', design: 'startup.role_info_design', development: 'startup.role_info_development', verification: 'startup.role_info_verification', testing: 'startup.role_info_testing', documentation: 'startup.role_info_documentation', knowledge: 'startup.role_info_knowledge' };
   const el = (tag, cls, value) => { const e = document.createElement(tag); if (cls) e.className = cls; if (value !== undefined) e.textContent = value; return e; };
   function close(focus) { if (!popup || popup.hidden) return; popup.hidden = true; opener?.setAttribute('aria-expanded', 'false'); const back = opener; openRole = opener = null; if (focus) back?.focus(); }
   function place(button) {
@@ -30,7 +31,7 @@ window.acRoleInfo = (() => {
       if (!popup) build(); close(false); window.acQuotaRing?.close(false);
       openRole = role; opener = b; b.setAttribute('aria-expanded', 'true');
       AC_I18N.bind(popup.querySelector('.role-info-title'), label);
-      AC_I18N.bind(popup.querySelector('.role-info-text'), () => acMessage('startup.role_info_' + role));
+      AC_I18N.bind(popup.querySelector('.role-info-text'), () => acMessage(TEXT[role]));
       popup.hidden = false; place(b); popup.querySelector('.usage-close').focus();
     };
     return b;
