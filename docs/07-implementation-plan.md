@@ -5365,3 +5365,12 @@ Trace: DD-136.
 - [x] Task: hotfix.txt is `1`; CHANGELOG, README and manuals name 0.3.1.1; recapture the screens, then render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.3.1.1 and publish.
+
+## #1357 Guard forward navigation when required fields are missing
+
+Trace: R-47 → BG-19 → SF-40 → UC-39 → FR-32 → QAS-40 → DDR-12 → DD-55. Plan edits additionally use R-53 / DD-60.
+
+- [x] Plan: preserve draft saving, historical navigation, and the backend plan contract.
+- [x] Task: use shared field definitions for indicators, feedback, and navigation.
+- [x] Verify: browser regressions for forward controls, IME, task edits, inactive assignments, and completed Goals. Approved preview interactions and the required-marker parity check passed.
+- [x] Completed: submit the verified issue-linked change for 0.3.2.0.

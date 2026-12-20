@@ -156,6 +156,8 @@ The operator opens a generated plan. Each task's instructions read as labelled s
 
 In **Workspace settings → Agent roles** the operator sets Verification: claude, Development: codex, Documentation: codex, Knowledge: codex, Testing: opencode (alternate: company-cli) and saves. **Generate plan** sends these rules to the coordinator. Each proposed task shows its role and an agent from that role's list. If the coordinator assigns a task outside the rules, planning fails with the task and rule named, and nothing is proposed. Trace: SF-40.
 
+GitHub #1357: When the operator advances with a missing prerequisite, the screen focuses that field and explains what is needed in the selected language. Optional role assignments can remain empty.
+
 ### UC-40 Register an agent and keep it
 
 The operator adds a company CLI with **+ Add → Use profile**. The card appears and a notice confirms it was saved; closing and reopening the window still shows it, while a half-typed goal that was not saved is unaffected. Removing the agent later also takes it out of any role rule; if it was the coordinator, the first remaining agent becomes the coordinator. Trace: SF-41.

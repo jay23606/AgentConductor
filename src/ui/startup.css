@@ -244,3 +244,6 @@ header.titlebar{border-bottom:1px solid var(--bar-line)}
 /* Narrow windows (mock): the rail is 190px below 600px. */
 @media(max-width:900px){.startup-main{padding-left:18px;padding-right:18px}header.titlebar>strong{font-size:13px}.titlebar .app-version{font-size:9px}}
 @media(max-width:600px){.rail,.task-inspector{padding:14px 10px}.startup-main{padding:12px 12px 0}header.titlebar>strong{font-size:11px}.startup-shell{grid-template-columns:190px minmax(0,1fr)}.startup-shell.insp-open{grid-template-columns:190px minmax(0,1fr) min(330px,35%)}.startup-team{padding:14px 10px}.workbench,.workbench.insp-closed{grid-template-columns:190px minmax(0,1fr)}}
+
+.required-mark{color:var(--err)}
+.required-hint{color:var(--err);font-size:.8rem;margin:.25rem 0 0}

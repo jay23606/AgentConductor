@@ -1,6 +1,9 @@
 // Extracted from spec.cjs to keep each comparison file under 300 lines.
 const {STEPS_ENABLED,STEP_REFERENCE_WIDTH}=require('./spec_context.cjs');
 module.exports=[
+  {name:'workspace-required-marker',props:['color','fontSize','fontWeight'],keys:['color','fontSize','fontWeight'],pixel:false,
+   mock:{url:'?theme=light#0',selector:'.workspace-config-section .required-mark'},
+   app:{selector:'#start-panel-workspace .field-name .required-mark'}},
   {name:'sessions-danger-confirm',props:['fontSize','fontWeight','backgroundColor','color','borderTopColor','paddingTop','paddingLeft'],keys:['height','fontSize','fontWeight','backgroundColor','color','borderTopColor','paddingTop','paddingLeft'],pixel:false,
    mock:{url:'?theme=light#1',run:"openSessions('claude');document.getElementById('sessions-clean-finished').click()",selector:'#sessions-confirm-ok'},
    app:{run:"(async()=>{SIM.reply.agent_sessions=()=>({claude:[{run:'r',task:'t',label:'T1 done',goal:'g',state:'done',started_ms:1,last_ms:1,cleanable:true,stoppable:false}]});await acSessions.refresh();acSessions.open('claude');await acSessions.refresh();document.getElementById('start-agent-sessions-clean-finished').click();})()",selector:'#start-agent-sessions-confirm-ok'}},
