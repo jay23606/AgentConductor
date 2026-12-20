@@ -1870,5 +1870,14 @@
   "room.review_merged_automatically": "자동 병합됨",
   "room.review_target": "대상",
   "room.review_target_value": "{value1} · {value2}",
-  "room.review_auto_merged_note": "이 Phase는 검증을 통과한 뒤 검토 단계 없이 자동으로 병합되었습니다."
+  "room.review_auto_merged_note": "이 Phase는 검증을 통과한 뒤 검토 단계 없이 자동으로 병합되었습니다.",
+  "startup.rules_scope_title": "역할에 적용되는 범위",
+  "startup.rules_scope_when": "적용 시점",
+  "startup.rules_scope_when_text": "계획을 만들 때와 다음 Phase를 다시 계획할 때 코디네이터에게 전달합니다.",
+  "startup.rules_scope_can": "정할 수 있는 것",
+  "startup.rules_scope_can_text": "역할별 작업 순서와 일하는 방식. 지침으로 전달되며 앱이 강제하지는 않습니다.",
+  "startup.rules_scope_cannot": "바꿀 수 없는 것",
+  "startup.rules_scope_cannot_text": "역할 목록. 규칙에 적어도 역할이 추가되거나 이름이 바뀌거나 없어지지 않습니다.",
+  "startup.rules_scope_agents": "에이전트와 모델",
+  "startup.rules_scope_agents_text": "2단계 에이전트 역할에서 정합니다. 규칙과 다르면 2단계 설정이 우선합니다."
 }

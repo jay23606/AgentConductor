@@ -1870,5 +1870,14 @@
   "room.review_merged_automatically": "Merged automatically",
   "room.review_target": "Target",
   "room.review_target_value": "{value1} · {value2}",
-  "room.review_auto_merged_note": "This Phase was merged automatically after verification passed, without a review round."
+  "room.review_auto_merged_note": "This Phase was merged automatically after verification passed, without a review round.",
+  "startup.rules_scope_title": "How far these rules reach the roles",
+  "startup.rules_scope_when": "When",
+  "startup.rules_scope_when_text": "Sent to the coordinator when a plan is made and when the next Phase is re-planned.",
+  "startup.rules_scope_can": "You can set",
+  "startup.rules_scope_can_text": "The order of work and how each role works. They are guidance; the app does not enforce them.",
+  "startup.rules_scope_cannot": "You cannot change",
+  "startup.rules_scope_cannot_text": "The role list. Writing it here does not add, rename or remove a role.",
+  "startup.rules_scope_agents": "Agents and models",
+  "startup.rules_scope_agents_text": "Set in step 2, Agent roles. Where the rules differ, step 2 wins."
 }
