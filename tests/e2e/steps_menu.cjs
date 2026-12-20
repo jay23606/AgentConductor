@@ -62,6 +62,8 @@ const steps = [
       const rule = 'Keep every change small.';
       await menuItem(p, 'startup.plan_rules');
       await p.until(`q('start-rules').open`, 'plan rules dialog');
+      // GitHub #1365: the role-scope note starts collapsed and opens to its four lines.
+      await p.until(`!q('start-rules-scope').open && (q('start-rules-scope').querySelector('summary').click(), q('start-rules-scope').open) && q('start-rules-scope').querySelectorAll('dd').length === 4`, 'role-scope note opens');
       await p.run(`q('start-rules-workspace').click(); return true;`);
       await p.fill('start-rules-text', rule);
       await confirm(p, 'start-rules');
