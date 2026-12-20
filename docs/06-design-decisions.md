@@ -876,7 +876,7 @@ open Goal and its text; the imported Goals are listed and opened from the Goal l
 never overwritten afterwards. The workspace config gains `plan_rules` (`null` = use global,
 otherwise the workspace text), exported in the settings JSON. The effective rules are
 appended to the planning prompt as operator rules. The window offers **Plan rules** with a
-global/workspace switch and an editor.
+global/workspace switch and an editor. GitHub #1365: a collapsed **How far these rules reach the roles** disclosure above the editor states when the rules are sent, that they guide but do not change the fixed role list (DD-55), and that step 2's agents and models take precedence.
 
 When `plan_rules` is `null`, append all `.md` files under the selected repository's
 `.agentconductor/plan-rules/` tree, recursively sorted by repository-relative path. Do not

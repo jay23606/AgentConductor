@@ -55,7 +55,10 @@
 #start-agent-error:empty{display:none}
 @media(max-width:700px){#start-agent-dialog .agent-form-grid{grid-template-columns:1fr}}
 .goal-list{display:grid;gap:8px}.goal-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);font-size:12px}.goal-item.active{border-color:var(--accent)}.goal-item strong{font-size:13px}.goal-stage{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--accent-soft);color:var(--accent-text);font-size:11px}.goal-phases{margin:6px 0 0;padding-left:16px;color:var(--ink)}.goal-warn{color:var(--warn);margin-top:6px}.goal-item .small-button{margin-top:8px}
-#start-rules{max-width:640px}#start-rules-text{display:block;width:100%;box-sizing:border-box;margin-top:10px;font:12px ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:7px}
+#start-rules{max-width:640px}
+/* GitHub #1365: how far plan rules reach the roles, collapsed above the editor. */
+.rules-scope{margin-top:12px;padding:10px 14px;border:1px solid var(--line);border-radius:8px}.rules-scope summary{font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}.rules-scope[open] summary{margin-bottom:8px}.rules-scope dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;font-size:12px;line-height:1.5}.rules-scope dt{font-weight:600;color:var(--ink)}.rules-scope dd{margin:0;color:var(--soft)}
+#start-rules-text{display:block;width:100%;box-sizing:border-box;margin-top:10px;font:12px ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:7px}
 .settings-button{font-size:15px;line-height:1;padding:4px 8px}
 .update-button{font-size:14px;line-height:1;padding:4px 8px;color:var(--accent-ink);background:var(--accent);border-color:var(--accent);border-radius:999px}.update-button:hover{background:var(--accent)}.update-notes{word-break:break-all;user-select:text}
 .messenger-events{border:1px solid var(--line,var(--line));border-radius:8px;padding:6px 12px;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}

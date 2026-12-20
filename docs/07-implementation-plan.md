@@ -5381,5 +5381,14 @@ Trace: R-47 → BG-19 → SF-40 → UC-39 → FR-32 → QAS-40 → DDR-12 → DD
 
 - [x] Plan: preserve the five existing role IDs and settings, and define separate analysis and design roles.
 - [x] Task: render seven rows across six categories, extend defaults and the built-in plan rules, and normalize unavailable model pins without dropping allowed agents.
-- [ ] Verify: exercise sharing, role selection, bilingual labels at both widths and themes, approved preview parity, and the previous required-field guard.
-- [ ] Completed: publish for independent Claude E2E on the exact PR head, then wait for Claude's verdict.
+- [x] Verify: exercise sharing, role selection, bilingual labels at both widths and themes, approved preview parity, and the previous required-field guard.
+- [x] Completed: Claude's E2E passed on the PR head; merged for 0.3.2.0.
+
+## #1365 Show how far plan rules reach the roles
+
+Trace: R-59 → DD-65, with the fixed role list of DD-55.
+
+- [x] Plan: a collapsed disclosure above the plan rules editor; the rules and how they are saved stay unchanged.
+- [x] Task: four labelled lines in Korean and English, closed each time the dialog opens.
+- [x] Verify: parity check of the closed and open states, the menu walkthrough step, and the manuals.
+- [x] Completed: submit the issue-linked change for 0.3.2.0.
