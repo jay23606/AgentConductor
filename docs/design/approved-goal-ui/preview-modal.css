@@ -28,6 +28,8 @@ dialog.standard-modal {
 .modal-header .modal-close {
   flex: none;
   display: grid;
+  /* GitHub #1366: the hidden "×" text adds a second row; centre the rows, not just the items. */
+  place-content: center;
   place-items: center;
   width: 30px;
   height: 30px;
