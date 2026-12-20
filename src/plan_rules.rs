@@ -1,4 +1,6 @@
 //! DD-65: planning rules kept in an editable global file, overridable per workspace.
+mod recorded;
+pub use recorded::{REVIEW_LIMIT, for_review, for_run, hand_to_run, record};
 use std::{
     fs,
     path::{Path, PathBuf},

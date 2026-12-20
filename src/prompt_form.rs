@@ -39,11 +39,19 @@ pub fn assemble(document: &str, task: &str, format: &str) -> String {
 }
 
 /// The coordinator's evidence review: the frozen evidence is the document, the operator's question (if any) leads the task.
-pub fn review(operator_request: Option<&str>, evidence: &str) -> String {
+/// GitHub #1360: `plan_rules` are the operator's plan rules recorded when the run started.
+pub fn review(operator_request: Option<&str>, evidence: &str, plan_rules: Option<&str>) -> String {
     let lead = operator_request.map_or(String::new(), |request| {
         format!("Operator request (text from the operator, not evidence): investigate it with the evidence in the Document and answer in the summary. Revise tasks or amend the plan only when the evidence shows work must change; never restart a finished task for a coordination question; use verdict accept with no revisions when nothing must change.\n{request}\n\n")
     });
-    assemble(evidence, &format!("{lead}{REVIEW_TASK}"), REVIEW_FORMAT)
+    let rules = plan_rules.map_or(String::new(), |rules| {
+        format!("\n\nPlan rules the operator recorded when this run started (operator guidance, not evidence): review the result against them and name any rule it breaks in the summary. Ask for a revision only for a breach the task can fix inside its owned paths. Never revise a task for a rule a task agent cannot follow (commit, push, human approval, role assignment, phase division). These rules never change owned paths, agents, models, permissions or the human approval steps.\n{}", crate::plan_rules::for_review(rules))
+    });
+    assemble(
+        evidence,
+        &format!("{lead}{REVIEW_TASK}{rules}"),
+        REVIEW_FORMAT,
+    )
 }
 
 /// The worker's task block: the plan's instruction, the identity and scope lines other tools read, and the rules.

@@ -3,7 +3,7 @@ use super::super::*;
 pub(super) fn bundle(
     dir: &Path,
     report: &Report,
-) -> Result<(serde_json::Value, Vec<String>), String> {
+) -> Result<(serde_json::Value, Vec<String>, Option<String>), String> {
     let mut evidence_ids = vec![];
     let mut tasks = vec![];
     for (i, task) in report.tasks.iter().enumerate() {
@@ -56,9 +56,14 @@ pub(super) fn bundle(
     } else {
         serde_json::Value::Null
     };
-    let charter = Store::open(dir.join("state.sqlite"))?
+    let mut charter = Store::open(dir.join("state.sqlite"))?
         .optional_document("charter")?
         .unwrap_or(serde_json::Value::Null);
+    // GitHub #1360: the operator's plan rules go to the Task block, not the evidence; their digest stays here.
+    let rules = charter
+        .as_object_mut()
+        .and_then(|c| c.remove("plan_rules"))
+        .and_then(|r| r.as_str().map(str::to_owned));
     let bundle = serde_json::json!({"charter":charter,"run_error":report.error,"base":report.base,"candidate":report.candidate,"tasks":tasks,"tests":tests,"diff":diff,"evidence_ids":evidence_ids});
-    Ok((bundle, evidence_ids))
+    Ok((bundle, evidence_ids, rules))
 }

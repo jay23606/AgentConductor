@@ -5417,3 +5417,12 @@ Trace: R-59 → DD-55 (the fixed role list).
 - [x] Task: Korean and English descriptions (documentation and knowledge differ); click, Enter and Space open it; Esc, outside click and × close it and return focus; one popup at a time, closing the quota popup; the approved mock shows the button.
 - [x] Verify: app parity check of all seven buttons, names, open and close paths and row heights in both themes and widths; approved mock recaptured.
 - [x] Completed: submit the issue-linked change for 0.3.2.0.
+
+## #1360 Plan rules reach the execution stage
+
+Trace: R-59, R-166 → DD-65, DD-180.
+
+- [x] Plan: keep the rules a plan was made with beside it, hand them to its run at approval, record them in the charter, and give them to coordinator reviews as operator guidance; task agents get their rules through each task's Done when.
+- [x] Task: planner and Phase re-plan record `plan-rules.md`; approval copies it (or the rules in effect for a plan made by hand) next to the run; the charter keeps text and SHA-256, scope recovery keeps them; the review bundle keeps the digest and the Task block the text, cut at 16 KiB; the amendment refusal for structure checks no longer says "plan rules".
+- [x] Verify: handoff, later edits, hand-made plans, runs from before #1360, review prompt wording and the 16 KiB cut; workflow, review, scope recovery and Phase tests.
+- [x] Completed: submit the issue-linked change for 0.3.2.0.

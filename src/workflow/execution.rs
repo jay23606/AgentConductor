@@ -157,7 +157,7 @@ pub(super) async fn run_inner(
     )?;
     store.record(
         "charter",
-        &super::guardrail::charter(&plan),
+        &super::guardrail::charter(&plan, run_dir),
         &format!(
             "Charter recorded: the goal and the original scopes, tests and dependencies of {} tasks",
             plan.tasks.len()

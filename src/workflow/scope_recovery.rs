@@ -186,7 +186,7 @@ pub fn recovery_apply(
     let response = format!("Owned paths of this task were widened to {paths:?} after review");
     super::step_lessons::note(dir, &mut store, task, &cause, &response)?;
     // DD-180: the operator approved this scope, so it becomes the charter's baseline.
-    let mut updated = super::guardrail::charter(&plan);
+    let mut updated = super::guardrail::charter(&plan, dir);
     updated["status"] = "updated".into();
     store.record(
         "charter",

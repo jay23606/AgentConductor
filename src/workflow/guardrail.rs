@@ -206,10 +206,14 @@ pub const DRIFT_LIMIT: usize = 8;
 
 /// DD-180: the fixed baseline of a run: its goal and, per task, the original scope, test
 /// command and dependencies.
-pub fn charter(plan: &Plan) -> Value {
+/// GitHub #1360: `run` locates the plan rules handed to this run; they are kept in full with their digest.
+pub fn charter(plan: &Plan, run: &Path) -> Value {
+    let rules = crate::plan_rules::for_run(run);
     json!({
         "status": "recorded",
         "goal": plan.goal,
+        "plan_rules": rules,
+        "plan_rules_sha256": rules.as_deref().map(|r| crate::workflow::digest(r.as_bytes())),
         "tasks": plan.tasks.iter().map(|t| json!({
             "id": t.id, "paths": t.paths, "test_command": t.test_command, "test_expect_failure": t.test_expect_failure, "depends_on": t.depends_on,
         })).collect::<Vec<_>>(),

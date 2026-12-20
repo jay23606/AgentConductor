@@ -206,6 +206,7 @@ Exporting a workspace writes the workspace settings JSON and one `<slug>.zip` pe
 ### R-59 Editable plan rules
 
 The planning rules taught so far (analysis first, phases, task → verification → completed, role assignment, TDD, source/test separation, 300-line files, English documents, recording and assetization) live in a global, editable rules file passed to the planning coordinator. A workspace may override them; the override is stored in the workspace settings JSON. When no workspace override is set, Markdown rules under `<repository>/.agentconductor/plan-rules/` are recursively discovered and appended in repository-relative lexical order. Existing global rules remain supported. Source: user request, 2026-10-11; GitHub issue #8.
+The rules in effect when a plan is made stay with that plan and its run: coordinator reviews during the run judge results against them, and a later edit reaches only the next plan (GitHub #1360).
 
 ### R-60 Collect Claude subscription quota without extra generation
 Status: Amended by R-97, R-148, R-201: Claude usage is read by a separate no-generation usage query, not only from owned execution streams.
@@ -706,6 +707,7 @@ Trace: R-165 → BG-120 → SF-152 → UC-155 → FR-150/NFR-59 → QAS-161 → 
 
 ### R-166 The coordinator guards the goal, the plan rules and the scope as one charter
 The coordinator shall hold the project goal, the planning rules, the owned scopes and the test contract of a run as one charter and use it at three gates: before approval (plan), before launch (a dry run of every test command, tools and runtime present, repository and file limits) and while running (failures, time-outs, scope escapes, tests that cannot run, a plan that cannot pass). A block at a gate is decided by the coordinator through a typed amendment (owned path, test command, dependency, task split, limit) that a deterministic validator checks against the charter; low-risk amendments are applied and recorded with undo, and only widening outside the project or sensitive paths, deleting files, changing the goal or exhausting the amendment budget asks a person.
+The charter records the plan rules the plan was made with (in full, with their SHA-256). Task agents do not receive them; the planner writes each task's rules into its Done when, and coordinator reviews read them as operator guidance, revising only breaches a task can fix inside its owned paths. A run that ends without a coordinator review is not checked against them separately. (GitHub #1360)
 Trace: R-166 → BG-121 → SF-153 → UC-156 → FR-151/NFR-60 → QAS-162 → DDR-27 → DD-176. GitHub #149, user, 2026-10-22.
 
 ### R-167 Every coordinator judgment is shown, whatever the level of trust

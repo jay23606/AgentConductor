@@ -96,6 +96,7 @@ pub async fn generate(request: Request) -> Result<(), String> {
         },
     )
     .await?;
+    crate::plan_rules::record(&request.directory, &request.rules)?;
     plan.workspace_mode = request.original.workspace_mode;
     let mut result = compare(&request.original, &plan)?;
     let previous = evidence["completed_phases"]
