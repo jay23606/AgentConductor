@@ -719,8 +719,8 @@ count (cap 30) on render and input.
 
 Trace: R-47 -> BG-19 -> SF-40 -> UC-39 -> FR-32 -> QAS-40 -> DDR-12.
 
-The workspace `Config` gains `roles`, a map from `verification`, `development`,
-`documentation`, `knowledge` and `testing` to an ordered list of registered agent IDs
+The workspace `Config` gains `roles`, a map from `analysis`, `design`, `development`,
+`verification`, `testing`, `documentation` and `knowledge` to an ordered list of registered agent IDs
 (planning is the existing coordinator). Saving rejects unknown roles, unregistered agents
 and lists longer than five. The startup job writes `roles.json` beside `profiles.json` and
 passes it as the optional last argument of `plan`. The planning prompt lists the rules and
@@ -736,7 +736,7 @@ accepted for earlier rules. Saving validates the model against the agent's obser
 catalog (DD-21 rules). The planning prompt shows the model next to the agent, and after
 parsing the engine sets `task.model` from the matching entry whenever that entry names a
 model, so the operator's model choice never depends on the coordinator echoing it. The role
-table shows a model selector per agent with the catalog models or *CLI default*.
+table shows a model selector per agent with the catalog models or *CLI default*. Step 2 lists research and analysis, design, development, verification (review) and testing, then groups separate documentation and knowledge assetization rows under a shared heading. Unassigned roles are omitted from the operator rules in the planning prompt.
 
 ### DD-56 Agent list saved by its own request
 

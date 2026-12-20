@@ -1,8 +1,15 @@
 // Fixture catalogs only. Production uses each CLI's actual catalog/capabilities.
 const assignmentCatalog={claude:['sonnet','opus'],codex:['등록 모델 A','등록 모델 B'],'custom-cli':[]};
 const agentDisplay={claude:'Claude Code',codex:'Codex','custom-cli':'custom-cli'};
-const roleAssignments=[{role:'계획과 검증',agent:'custom-cli',model:'',fallback:'',fallbackModel:''},{role:'개발',agent:'claude',model:'sonnet',fallback:'codex',fallbackModel:''},{role:'테스트',agent:'codex',model:'',fallback:'custom-cli',fallbackModel:''},{role:'문서',agent:'custom-cli',model:'',fallback:'',fallbackModel:''}];
-roleAssignments.forEach(item=>{item.effort=item.effort||'';item.fallbackEffort=item.fallbackEffort||'';});
+const roleAssignments=[
+ {role:'검증(리뷰)',agent:'custom-cli'},
+ {role:'개발',agent:'claude',model:'sonnet',fallback:'codex'},
+ {role:'테스트',agent:'codex',fallback:'custom-cli'},
+ {role:'문서화',agent:'custom-cli'},
+ {role:'조사·분석',agent:'claude',fallback:'codex'},
+ {role:'설계',agent:'claude',fallback:'codex'},
+ {role:'지식 자산화',agent:'codex',fallback:'claude'},
+].map(item=>({model:'',effort:'',fallback:'',fallbackModel:'',fallbackEffort:'',...item}));
 const efforts=['low','medium','high','xhigh','max'];
 let workspaceCoordinator={agent:'custom-cli',model:''},assignmentTarget=null,assignmentField=null,assignmentAnchor=null;
 function assignmentValue(target){return target==='coordinator'?workspaceCoordinator:roleAssignments[Number(target.split('-')[1])];}
@@ -19,7 +26,6 @@ function chooseAssignment(value){
  assignment[assignmentField]=value;
  if(assignmentField==='agent'){assignment.model='';if(assignment.fallback===value){assignment.fallback='';assignment.fallbackModel='';}}
  if(assignmentField==='fallback'){assignment.fallbackModel='';assignment.fallbackEffort='';}
- if(assignmentTarget==='coordinator')Object.assign(roleAssignments[0],{agent:assignment.agent,model:assignment.model});
  refreshAssignmentChoices();
 }
 function openAssignmentPicker(target,field,anchor){
@@ -35,11 +41,10 @@ function openAssignmentPicker(target,field,anchor){
 document.querySelectorAll('[data-assignment-target]').forEach(button=>button.onclick=()=>openAssignmentPicker(button.dataset.assignmentTarget,button.dataset.assignmentField,button));
 refreshAssignmentChoices();
 const initialPicker=new URLSearchParams(location.search).get('picker');
-if(initialPicker==='coordinator'||/^role-[0-3]$/.test(initialPicker||''))setTimeout(()=>openAssignmentPicker(initialPicker),100);
+if(initialPicker==='coordinator'||/^role-[0-6]$/.test(initialPicker||''))setTimeout(()=>openAssignmentPicker(initialPicker),100);
 // Apply agent role defaults: Claude Code verifies, Codex develops and documents, the custom CLI tests; each keeps the other as fallback.
 function applyRoleDefaults(){
- const defaults={'계획과 검증':['claude','codex'],'개발':['codex','claude'],'테스트':['custom-cli','claude'],'문서':['codex','claude']};
+ const defaults={'검증(리뷰)':['claude','codex'],'조사·분석':['claude','codex'],'설계':['claude','codex'],'개발':['codex','claude'],'테스트':['custom-cli','claude'],'문서화':['codex','claude'],'지식 자산화':['codex','claude']};
  roleAssignments.forEach(item=>{const [agent,fallback]=defaults[item.role]||['claude',''];Object.assign(item,{agent,model:'',effort:'',fallback,fallbackModel:'',fallbackEffort:''});});
- Object.assign(workspaceCoordinator,{agent:roleAssignments[0].agent,model:''});
  refreshAssignmentChoices();
 }

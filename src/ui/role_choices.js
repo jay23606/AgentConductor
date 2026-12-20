@@ -1,6 +1,8 @@
 // #409: per-role draft state is separate from shared agent-profile fallback defaults.
 (() => {
   let context=null,stamp='';
+  const savedRows=new WeakMap();
+  const roleRows=table=>table.querySelectorAll('tbody tr[data-role]');
   const node=(tag,value)=>{const e=document.createElement(tag);if(typeof value==='function')AC_I18N.bind(e,value);else if(value!==undefined)e.textContent=value;return e;};
   const message=id=>acMessage(id);
   const EFFORTS=['low','medium','high','xhigh','max'];
@@ -39,7 +41,7 @@
   }
   function row(role,entries){
     const tr=node('tr');tr.dataset.role=role;
-    const title=node('td',()=>context.labels[role]);AC_I18N.bind(title,()=>context.labels[role],'title');tr.append(title);
+    const title=node('td',()=>context.labels[role]);title.className='role-name';AC_I18N.bind(title,()=>context.labels[role],'title');tr.append(title);
     const a=node('select'),m=node('select'),e=node('select'),f=node('select'),fm=node('select'),fe=node('select');
     const fields=[['agent',a,'room.agent'],['model',m,'startup.model'],['effort',e,'room.effort'],['fallback',f,'choices.fallback'],['fallback-model',fm,'startup.model'],['fallback-effort',fe,'room.effort']];
     for(const [name,s,label] of fields){s.dataset.roleField=name;s.id='start-role-'+role+'-'+name;AC_I18N.bind(s,()=>context.labels[role]+' · '+message(label),'aria-label');}
@@ -54,7 +56,7 @@
     models(fm,effective(),policy?.model||legacy?.model||(fallback===context.inheritToken?profile(a.value)?.fallback?.model:'')||'');
     options(fe,[['',()=>message('choices.agent_default_effort')],...EFFORTS.map(v=>[v,v])],policy?.effort||'');fe.dataset.choiceIcon='sliders';
     const fallbackEffortState=()=>{fe.disabled=!effective();if(fe.disabled)fe.value='';};fallbackEffortState();
-    const changed=()=>{context.onChange();stamp=JSON.stringify(context.getRules());};
+    const changed=()=>{savedRows.delete(tr);context.onChange();stamp=JSON.stringify(context.getRules());};
     a.onchange=()=>{
       a.classList.remove('missing');models(m,a.value,'');const before=f.value;
       fallbackAgents(f,a.value,before);
@@ -69,14 +71,43 @@
     for(const s of [f,fm,fe]){const td=node('td');td.append(s);tr.append(td);}
     return tr;
   }
-  function render(ctx){
+  function render(ctx,preserveSaved=true){
     context=ctx;context.inheritToken='__inherit';while(profiles().some(p=>p.id===context.inheritToken))context.inheritToken+='_';const body=ctx.table.tBodies[0];
     const head=ctx.table.tHead.rows[0];if(head.cells.length===7){const arrow=node('th');arrow.setAttribute('aria-hidden','true');head.insertBefore(arrow,head.cells[4]);}
-    body.replaceChildren(...Object.keys(ctx.labels).map(role=>row(role,ctx.getRules()[role]||[])));
+    const rules=ctx.getRules(),primary=[],group=[];
+    for(const role of Object.keys(ctx.labels)){
+      const tr=row(role,rules[role]||[]);
+      // Keep legacy allowed-agent lists until the operator edits the row.
+      if(preserveSaved&&Object.hasOwn(rules,role))savedRows.set(tr,rules[role]);
+      (ctx.groupLabel&&['documentation','knowledge'].includes(role)?group:primary).push(tr);
+    }
+    AC_I18N.replace(body,...primary);
+    if(group.length){
+      const section=ctx.table.tBodies[1]||ctx.table.createTBody();
+      const heading=node('th',ctx.groupLabel);heading.scope='rowgroup';heading.colSpan=head.cells.length;
+      const title=node('tr');title.className='role-group-heading';title.append(heading);
+      AC_I18N.replace(section,title,...group);
+    }
     stamp=JSON.stringify(ctx.getRules());
   }
+  function availableModel(agent,model){
+    const owner=profile(agent);
+    return !model||!owner||acPickerModels(owner).includes(model);
+  }
+  function savedEntry(entry){
+    if(typeof entry==='string')return entry;
+    const result={...entry};
+    if(!availableModel(entry.agent,entry.model))delete result.model;
+    const fallback=entry.fallback;
+    if(fallback?.agent&&!availableModel(fallback.agent,fallback.model)){
+      result.fallback={...fallback};
+      delete result.fallback.model;
+    }
+    return result;
+  }
   function read(table){
-    const rules={};for(const tr of table.tBodies[0].querySelectorAll('tr[data-role]')){
+    const rules={};for(const tr of roleRows(table)){
+      if(savedRows.has(tr)){rules[tr.dataset.role]=savedRows.get(tr).map(savedEntry);continue;}
       const field=name=>tr.querySelector('[data-role-field="'+name+'"]'),a=field('agent'),m=field('model'),e=field('effort'),f=field('fallback'),fm=field('fallback-model'),fe=field('fallback-effort');
       if(!a?.value)continue;const entry={agent:a.value};if(m.value)entry.model=m.value;if(e?.value)entry.effort=e.value;
       if(f.value==='')entry.fallback=false;else if(f.value!==context.inheritToken)entry.fallback={agent:f.value,...(fm.value?{model:fm.value}:{}),...(fe?.value?{effort:fe.value}:{})};
@@ -86,7 +117,7 @@
   function refresh(activeElement){
     if(!context)return;
     if(stamp!==JSON.stringify(context.getRules()))return render(context);
-    for(const tr of context.table.tBodies[0].querySelectorAll('tr[data-role]')){
+    for(const tr of roleRows(context.table)){
       const field=name=>tr.querySelector('[data-role-field="'+name+'"]'),a=field('agent'),m=field('model'),f=field('fallback'),fm=field('fallback-model');
       if(activeElement!==m&&activeElement!==window.acChoices?.buttonFor(m))models(m,a.value,m.value);
       fallbackAgents(f,a.value,f.value);

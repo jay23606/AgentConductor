@@ -5374,3 +5374,12 @@ Trace: R-47 → BG-19 → SF-40 → UC-39 → FR-32 → QAS-40 → DDR-12 → DD
 - [x] Task: use shared field definitions for indicators, feedback, and navigation.
 - [x] Verify: browser regressions for forward controls, IME, task edits, inactive assignments, and completed Goals. Approved preview interactions and the required-marker parity check passed.
 - [x] Completed: submit the verified issue-linked change for 0.3.2.0.
+
+## #1358 Organize agent roles into six categories
+
+Trace: R-47 → BG-19 → SF-40 → UC-39 → FR-32 → QAS-40 → DDR-12 → DD-55.
+
+- [x] Plan: preserve the five existing role IDs and settings, and define separate analysis and design roles.
+- [x] Task: render seven rows across six categories, extend defaults and the built-in plan rules, and normalize unavailable model pins without dropping allowed agents.
+- [ ] Verify: exercise sharing, role selection, bilingual labels at both widths and themes, approved preview parity, and the previous required-field guard.
+- [ ] Completed: publish for independent Claude E2E on the exact PR head, then wait for Claude's verdict.

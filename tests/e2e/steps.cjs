@@ -37,6 +37,7 @@ async function addAgent(p, context, {id, args, readOnly, provider = 'custom'}) {
 
 async function plan(p, files = ['one.txt', 'two.txt', 'three.txt']) {
   if (!await p.run(`return visible(q('start-roles-next'));`)) await p.click('start-tab-team', 'step 2 tab');
+  await p.until(`document.querySelectorAll('#start-roles tr[data-role]').length === 7`, 'seven role rows');
   await p.click('start-roles-next', 'Save and go to step 3');
   await p.until(`visible(q('start-run')) && !q('start-run').disabled`, 'plan ready to run', 120000);
   const tasks = await p.text('start-tasks');

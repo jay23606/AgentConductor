@@ -6,10 +6,12 @@ fn role_entries_can_pin_an_observed_model() {
     mock["catalog"] = serde_json::json!({"models":["fixture-small","fixture-large"],"source":"fixture","queried_at":1,"cli_version":"1"});
     // Custom CLIs need a {model} placeholder before any model can be selected.
     mock["args"] = serde_json::json!(["task", "{model}"]);
+    mock["execution_options"] = serde_json::json!([{"name":"effort","args":["--effort","{value}"],"values":["medium","high"]}]);
     let mut planner = mock.clone();
     planner["id"] = "planner".into();
-    planner["args"] = serde_json::json!(["plan-roles"]);
+    planner["args"] = serde_json::json!(["plan-new-roles"]);
     planner["permission_mode"] = "read_only".into();
+    planner["quota_group"] = "planner".into();
     let profiles = root.join("profiles.json");
     std::fs::write(
         &profiles,
@@ -17,7 +19,12 @@ fn role_entries_can_pin_an_observed_model() {
     )
     .unwrap();
     let roles = root.join("roles.json");
-    std::fs::write(&roles, serde_json::json!({"development":[{"agent":"mock","model":"fixture-large"}],"testing":["mock"],"documentation":[{"agent":"mock"}]}).to_string()).unwrap();
+    let rules = serde_json::json!({
+        "analysis": [{"agent":"mock","model":"fixture-large","effort":"high","fallback":false}],
+        "design": [{"agent":"mock","model":"fixture-small","effort":"medium","fallback":{"agent":"planner","model":null,"effort":"high"}}],
+        "documentation": ["mock"]
+    });
+    std::fs::write(&roles, rules.to_string()).unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_agentconductor"))
         .arg("plan")
         .arg(&profiles)
@@ -34,7 +41,14 @@ fn role_entries_can_pin_an_observed_model() {
         String::from_utf8_lossy(&output.stderr)
     );
     let prompt = std::fs::read_to_string(root.join("models/prompt.txt")).unwrap();
-    assert!(prompt.contains("mock (model fixture-large)"), "{prompt}");
+    assert!(
+        prompt.contains("analysis: mock (model fixture-large)"),
+        "{prompt}"
+    );
+    assert!(
+        prompt.contains("design: mock (model fixture-small)"),
+        "{prompt}"
+    );
     let plan: serde_json::Value =
         serde_json::from_slice(&std::fs::read(root.join("models/plan.json")).unwrap()).unwrap();
     assert_eq!(
@@ -42,9 +56,21 @@ fn role_entries_can_pin_an_observed_model() {
         "engine applies the rule's model"
     );
     assert!(
-        plan["tasks"][1]["model"].is_null(),
+        plan["tasks"][2]["model"].is_null(),
         "no model in the rule keeps the CLI default"
     );
+
+    for (index, role) in ["analysis", "design"].into_iter().enumerate() {
+        let task = &plan["tasks"][index];
+        assert_eq!(task["role"], role);
+        assert_eq!(task["agent"], rules[role][0]["agent"]);
+        assert_eq!(task["model"], rules[role][0]["model"]);
+        assert_eq!(
+            task["execution_options"]["effort"],
+            rules[role][0]["effort"]
+        );
+        assert_eq!(task["fallback"], rules[role][0]["fallback"]);
+    }
 
     let startup = Startup::open(
         &root.join("desktop"),

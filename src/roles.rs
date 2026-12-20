@@ -60,7 +60,9 @@ impl From<Entry> for RoleAgent {
 /// Role → ordered allowed agents (first preferred). Planning is the coordinator.
 pub type RoleRules = BTreeMap<String, Vec<RoleAgent>>;
 
-pub const ROLES: [&str; 5] = [
+pub const ROLES: [&str; 7] = [
+    "analysis",
+    "design",
     "verification",
     "development",
     "documentation",

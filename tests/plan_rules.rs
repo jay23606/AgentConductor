@@ -17,6 +17,9 @@ fn global_rules_are_created_once_and_workspace_text_overrides_them() {
     let path = plan_rules::global_path().unwrap();
     assert_eq!(path, home.join(".agentconductor/plan-rules.md"));
     let rules = plan_rules::effective(None).unwrap();
+    assert!(rules.contains(
+        "(analysis, design, development, verification, testing, documentation, knowledge)"
+    ));
     for topic in ["analysis", "phase", "verification", "300", "English", "TDD"] {
         assert!(rules.contains(topic), "default rules mention {topic}");
     }
