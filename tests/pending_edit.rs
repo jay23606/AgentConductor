@@ -67,3 +67,17 @@ fn reassign_and_model_buttons_follow_the_edit_gate() {
         String::from_utf8_lossy(&result.stderr)
     );
 }
+
+#[test]
+fn confirmed_callback_retries_only_the_same_denied_attempt() {
+    let result = std::process::Command::new("node")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .arg("tests/room_action_retry_runtime.cjs")
+        .output()
+        .expect("Node runs UI behavior tests");
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}

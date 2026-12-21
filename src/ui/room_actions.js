@@ -8,8 +8,16 @@ function stillOffered(action, before, next) {
   const target = next.report.tasks.find(t => t.id === action.task);
   const oldTask = before.report.tasks.find(t => t.id === action.task);
   if (action.kind === 'resume') return ['ready','stopped'].includes(state) && ['ready','stopped'].includes(oldState) || state === oldState && ['failed','blocked','waiting_availability','waiting_tool_approval'].includes(state);
-  if (action.kind === 'native_callback') return state === 'blocked' && oldState === state &&
-    next.report.plan.agents.some(a => a.id === action.agent && a.permission_mode === 'full_access');
+  if (action.kind === 'native_callback') {
+    if (state !== 'blocked' || !['running','blocked'].includes(oldState)) return false;
+    const stillDenied = next.report.tasks.some(task => {
+      const previous = before.report.tasks.find(entry => entry.id === task.id);
+      return task.status === 'permission_denied' && previous?.status === task.status &&
+        task.attempt === previous.attempt && task.error === previous.error &&
+        next.report.plan.tasks.some(plan => plan.id === task.id && plan.agent === action.agent);
+    });
+    return stillDenied && next.report.plan.agents.some(a => a.id === action.agent && a.permission_mode === 'full_access');
+  }
   if (action.kind === 'coordinator_request') return state === oldState && !!next.coordinator && next.coordinator === before.coordinator;
   return state === oldState && !!target && target.attempt === oldTask?.attempt && target.status === oldTask.status;
 }
