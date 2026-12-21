@@ -6,6 +6,6 @@ fn main() {
     let line = std::env::args().skip(1).collect::<Vec<_>>().join(" ");
     if let Some(path) = std::env::var_os("AC_E2E_OPENED") {
         let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path).unwrap();
-        writeln!(file, "{line}").unwrap();
+        file.write_all(format!("{line}\n").as_bytes()).unwrap();
     }
 }

@@ -4,7 +4,6 @@ const helpers = () => require('./steps.cjs');
 
 const taskRow = file => `[...document.querySelectorAll('#sessions .session-choice')].find(b => visible(b) && !b.closest('.final-step') && text(b).includes(${JSON.stringify(file)}))`;
 
-const acBusy = 'another UI action is still running';
 async function runState(context, wanted, ms = 60000) {
   for (let end = Date.now() + ms, state; !wanted.includes(state = (await context.state()).run_state);) {
     if (Date.now() > end) throw Error(`run state stayed ${state}, wanted ${wanted.join(' or ')}`);
@@ -45,15 +44,13 @@ const steps = [
       await p.click('reassign', 'Reassign to helper');
       await p.until(`text(q('selected-task')).startsWith('helper')`, 'three.txt now on helper');
       await p.click('set-effort', 'Set effort');
-      // The effort job may still hold the run: the controller then refuses Resume with a notice.
-      for (let attempt = 0; (await context.state()).run_state === 'stopped'; attempt++) {
-        if (attempt === 10) throw Error(`Resume did not start: ${await p.text('notice')}`);
-        await p.until(`!q('resume').disabled`, 'Resume offered');
-        await p.run(`q('notice').hidden = true; q('notice').textContent = '';`);
-        await p.click('resume', 'Resume');
-        const said = await p.until(`!q('notice').hidden && text(q('notice'))`, 'Resume answered', 15000).catch(() => '');
-        if (said && /error|refused/i.test(said) && !String(said).includes(acBusy) && !/run changed since review/i.test(said)) throw Error(`Resume refused: ${said}`);
-        await new Promise(resolve => setTimeout(resolve, 2000));
+      await p.until(`!q('resume').disabled`, 'Resume offered');
+      await p.click('resume', 'Resume');
+      for (let end = Date.now() + 180000; (await context.state()).run_state === 'stopped';) {
+        const refusal = await p.run(`return !q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'));`);
+        if (refusal) throw Error(`Resume refused: ${refusal}`);
+        if (Date.now() > end) throw Error('Resume did not start');
+        await new Promise(resolve => setTimeout(resolve, 200));
       }
       await runState(context, ['waiting_approval'], 180000);
       await p.until(`visible(q('review-primary'))`, 'review shown', 60000);

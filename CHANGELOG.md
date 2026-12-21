@@ -4,6 +4,10 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.3.2.1
+
+- Agent Room account capacity refresh runs independently of operator actions. Resume and other eligible controls refresh and retry once when an outdated run snapshot caused the refusal. A confirmed Claude callback switch continues the blocked run automatically (#1377).
+
 ## v0.3.2.0
 
 - Step 2 organizes agent roles into seven: **Research and analysis**, **Design**, **Development**, **Verification (review)** and **Testing**, then **Documentation** and **Knowledge assetization** under their own heading (#1358).

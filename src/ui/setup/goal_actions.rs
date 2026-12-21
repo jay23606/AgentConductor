@@ -200,6 +200,7 @@ impl Startup {
                 dir: run.clone(),
                 exe: self.broker.exe.clone(),
                 job: Mutex::new(None),
+                quota_job: Default::default(),
             };
             evidence = controller.evidence()?;
             report = evidence["report"].clone();
@@ -226,6 +227,7 @@ impl Startup {
                     dir: phase_run.clone(),
                     exe: self.broker.exe.clone(),
                     job: Mutex::new(None),
+                    quota_job: Default::default(),
                 };
                 let phase_evidence = controller.evidence()?;
                 if workflow::revision(&phase_report)? != phase_evidence["revision"] {

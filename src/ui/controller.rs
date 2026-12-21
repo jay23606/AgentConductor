@@ -2,6 +2,7 @@ use super::*;
 
 mod action;
 mod dispatch;
+mod quota_job;
 mod quota_snapshot;
 pub(super) use action::*;
 
@@ -20,6 +21,7 @@ pub(super) struct Controller {
     pub(super) dir: PathBuf,
     pub(super) exe: PathBuf,
     pub(super) job: Mutex<Option<Job>>,
+    pub(super) quota_job: quota_job::Slot,
 }
 impl Controller {
     /// DD-135: a UI job of this run is still running (unknown state counts as busy).
@@ -80,10 +82,20 @@ impl Controller {
                     ),
                 ));
             }
-            (
-                serde_json::json!({"id":job.id,"kind":job.label,"started_ms":job.started_ms,"state":if !job.finished {"running"} else if job.exit==Some(0) {"completed"} else {"failed"},"exit_code":job.exit,"termination_signal":job.owner.termination_signal,"error":if job.finished && job.exit!=Some(0){tail(&job.logs.join("stderr.log"),4096)?}else{String::new()}}),
-                finished_now,
-            )
+            let resume =
+                finished_now.is_some() && job.label == "native_callback" && job.exit == Some(0);
+            let mut value = job.snapshot()?;
+            if resume {
+                match self.resume_after_callback(&mut slot) {
+                    Ok(Some(next)) => value = next,
+                    Ok(None) => {}
+                    Err(error) => {
+                        value["state"] = "failed".into();
+                        value["error"] = error.into();
+                    }
+                }
+            }
+            (value, finished_now)
         };
         if let Some((payload, message)) = finished_now {
             Store::open(self.dir.join("state.sqlite"))?.record(

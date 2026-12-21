@@ -191,31 +191,31 @@ pub fn load(dir: &Path) -> Result<Report, String> {
 
 /// Metadata-only account refresh; it never changes plan or candidate evidence.
 pub async fn refresh_quota(dir: &Path, agent: &str) -> Result<(), String> {
-    let _lock = Lock::acquire(dir)?;
-    let report = load(dir)?;
-    if report.state == "running" {
-        return Err("wait for the coordinator before refreshing account metadata".into());
-    }
-    let profile = report
-        .plan
-        .agents
-        .iter()
-        .find(|profile| profile.id == agent)
-        .ok_or("unknown quota agent")?;
+    let (profile, repository) = {
+        let _lock = Lock::acquire(dir)?;
+        let report = load(dir)?;
+        let profile = report
+            .plan
+            .agents
+            .into_iter()
+            .find(|profile| profile.id == agent)
+            .ok_or("unknown quota agent")?;
+        (profile, report.repo)
+    };
     let query_dir = dir.join(format!(
         "quota-query-{}",
         crate::native_guard::session_id()?
     ));
     // GitHub #766: the room asks Claude /usage like the workspace screen does, for any Claude profile on any OS.
     let result = if profile.parser == crate::protocol::Provider::Claude {
-        crate::quota::query_claude(profile, &query_dir, &report.repo).await
+        crate::quota::query_claude(&profile, &query_dir, &repository).await
     } else {
-        crate::quota::query(profile, &query_dir).await
+        crate::quota::query(&profile, &query_dir).await
     };
     // GitHub #780: the result lives in state.sqlite; Clear cache never reaches run folders, so drop the query folder now.
     let _ = std::fs::remove_dir_all(&query_dir);
     let mut store = Store::open(dir.join("state.sqlite"))?;
-    crate::quota::persist(&mut store, profile, result)
+    crate::quota::persist(&mut store, &profile, result)
 }
 
 #[cfg(test)]

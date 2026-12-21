@@ -5428,3 +5428,12 @@ Trace: R-59, R-166 → DD-65, DD-180.
 - [x] Task: planner and Phase re-plan record `plan-rules.md`; approval copies it (or the rules in effect for a plan made by hand) next to the run; the charter keeps text and SHA-256, scope recovery keeps them; the review bundle keeps the digest and the Task block the text, cut at 16 KiB; the amendment refusal for structure checks no longer says "plan rules".
 - [x] Verify: handoff, later edits, hand-made plans, runs from before #1360, review prompt wording and the 16 KiB cut; workflow, review, scope recovery and Phase tests.
 - [x] Completed: submit the issue-linked change for 0.3.2.0.
+
+### #1377 Agent Room action concurrency
+
+Trace: UC-112 / QAS-118 / DD-131. Account metadata refresh must leave Room controls responsive. A confirmed permission change must continue the same blocked run.
+
+- [x] Plan: link the issue branch and define one-click regression checks for Resume and callback switching.
+- [x] Task: reproduce with the one-click checks, then separate quota execution, queue callback resume in the controller, and distinguish stale action refusals.
+- [ ] Verify: run controller regression tests and the full macOS E2E without test retries.
+- [ ] Completed: hand the verified PR head to Claude for independent E2E and merge review.

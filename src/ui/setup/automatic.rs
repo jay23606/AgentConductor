@@ -25,6 +25,7 @@ impl Startup {
             dir,
             exe: self.broker.exe.clone(),
             job: Mutex::new(None),
+            quota_job: Default::default(),
         };
         controller.automatic(enabled)
     }
