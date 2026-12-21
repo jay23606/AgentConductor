@@ -1,6 +1,6 @@
 // Retry only an explicit rejection before mutation. A transport timeout may have executed the request.
 const retryableActions = new Set(['native_callback','resume','effort','model','schedule','coordinator_request','revise']);
-let retryableJob;
+let retryableJob, pendingRoomActions=0;
 function stillOffered(action, before, next) {
   if (roomStopped || next.run_dir !== before.run_dir || next.job?.state === 'running') return false;
   if (globalThis.acGoalReadOnly?.blocks(next,{kind:'action',action})) return false;
@@ -27,6 +27,8 @@ async function act(action,revision=snapshot?.revision,wait,onTimeout,onAccepted,
   if(globalThis.acGoalReadOnly?.blocks(before,{kind:'action',action})){
     notice(globalThis.acGoalReadOnly.reason,true);return false;
   }
+  const serial = !['quota','stop','tool_approve','tool_reject'].includes(action.kind);
+  if(serial){pendingRoomActions++;if(snapshot)renderSnapshot();}
   try {
     let accepted=await request({kind:'action',revision,action},false,wait);
     if(accepted.stale) {
@@ -42,11 +44,14 @@ async function act(action,revision=snapshot?.revision,wait,onTimeout,onAccepted,
     if(accepted.id && !retried && retryableActions.has(action.kind)) retryableJob={id:accepted.id,action,before};
     onAccepted?.(accepted);
     if(action.kind!=='quota')notice(()=>(accepted.message||acMessage("room.accepted_waiting_for_the_coordinator", {value1:pretty(accepted.kind)})));
+    await polling;
     await poll();return true;
   } catch(e) {
     if(e.transport)onTimeout?.();
     if(action.kind!=='quota'||e.message===acMessage('native.repository_action_finishing'))notice(e.message,true);
     await poll();return false;
+  } finally {
+    if(serial){pendingRoomActions--;if(!roomStopped && snapshot)renderSnapshot();}
   }
 }
 function retryRefusedJob(job) {

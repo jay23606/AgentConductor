@@ -15,11 +15,12 @@ const refusal = {accepted:false,stale:true,message:'stale'};
 async function click(next, second) {
   const requests = [], notices = [];
   const env = vm.createContext({
-    snapshot:old, roomStopped:false, action,
+    snapshot:old, roomStopped:false, action, polling:null, renderSnapshot:()=>{},
     notice:(message, error) => { if (error) notices.push(message); },
     poll:async()=>{},
     request:async packet => {
       requests.push(packet);
+      assert.equal(vm.runInContext("pendingRoomActions",env),1);
       if (packet.kind === 'snapshot') return next;
       return packet.revision === 'old' ? refusal : second;
     },

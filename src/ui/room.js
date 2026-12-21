@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const {taskLine} = window.acMarkdown;
 function resetReviewEvidence(){for(const id of ['review-summary','verify-rows','review-stale'])$(id).hidden=true;$('review-summary').replaceChildren();$('verify-rows').replaceChildren();$('test-results').replaceChildren();$('diff').replaceChildren(node('span',()=>acMessage('room.no_candidate_has_been_loaded')));$('diff').classList.add('empty');AC_I18N.bind($('review-caption'),()=>(acMessage('room.load_a_candidate_to_review_its_exact_evidence')));$('approve').disabled=true;$('merge').disabled=true;/* GitHub #1322: the composer acts on the run's snapshot, so it waits for it. */for(const id of ['stop','resume','recover','send-feedback'])$(id).disabled=true;}
 resetReviewEvidence();
-let snapshot = null, selected = 0, review = null, polling = false, activeTab = 'activity', lastJob = null;
+let snapshot = null, selected = 0, review = null, polling = null, activeTab = 'activity', lastJob = null;
 const drafts = new Map();let resumeAfter=null;
 // DD-117: the coordinator row is selectable like a task row and shows its own work.
 let coordinatorView=false;
@@ -31,7 +31,7 @@ async function request(packet, watched, wait=15000) {
   try {return JSON.parse(await Promise.race([bridge.postMessage(JSON.stringify({...packet,room:true})),new Promise((_,reject)=>{const resume=()=>{if(timer||document.hidden)return;started=performance.now();const deadline=started+remaining,grace=3750;timer=setTimeout(()=>{timer=null;if(document.hidden||performance.now()-deadline>grace){remaining=wait;resume();return;}try{Promise.resolve(bridge.postMessage(JSON.stringify({kind:'client_timeout',of:packet.kind,waited:Date.now()-began,hidden:document.hidden,room:true}))).catch(()=>{});}catch(_){}reject(Object.assign(Error(acMessage("startup.native_response_timed_out_refresh_before_retrying",{value1:packet.kind})),{transport:true}));},remaining);};const pause=()=>{if(!timer)return;clearTimeout(timer);timer=null;remaining=Math.max(1,remaining-(performance.now()-started));};visibility=()=>document.hidden?pause():resume();document.addEventListener('visibilitychange',visibility);resume();})]));}
   finally {clearTimeout(timer);if(visibility)document.removeEventListener('visibilitychange',visibility);}
 }
-function busy() { return snapshot?.job?.state==='running'; }
+function busy() { return pendingRoomActions > 0 || snapshot?.job?.state==='running'; }
 function idle() { return snapshot && !busy() && !['running','completed'].includes(snapshot.report.state); }
 // A task that has not started can change agent or model while others run; the backend queues the change (#103).
 // #1054: a task waiting for its account's usage limit has not run this attempt, so it can change too.
@@ -100,7 +100,7 @@ function renderLive() {
   for (const el of document.querySelectorAll('.session-note[data-task]')) { const i = r.tasks.findIndex(t => t.id === el.dataset.task), t = r.tasks[i], a = snapshot.activity?.[t?.id]; const text = t?.status === 'running' && a ? (a.quiet_ms == null ? acMessage("room.activity_no_output") : acMessage("room.activity_last_output", { value1: formatAge(a.quiet_ms + extra) })) : i >= 0 ? pendingReason(r, i, now) : ''; if (el.textContent !== text) el.textContent = text; el.hidden = !text; }
   AC_I18N.bind($('rail-elapsed'), () => railElapsed(r, now));
   const detail = $('final-detail'); if (detail && snapshot.verification) { const text = verificationText(snapshot.verification, now); if (detail.textContent !== text) detail.textContent = text; }
-  const job = snapshot.job; if (AC_QUOTA_WAIT(snapshot.quota_job)) AC_I18N.bind($('quota-source'), () => AC_QUOTA_WAIT(snapshot.quota_job)); AC_I18N.bind($('job-state'), () => (busy() && job.kind !== 'quota' ? pretty(job.kind) + acMessage("room.in_progress") + (job.started_ms ? ' · ' + formatAge(now - job.started_ms) : '') : job?.state === 'failed' && job.kind !== 'quota' ? acMessage("room.action_needs_attention") : ''));
+  const job = snapshot.job; if (AC_QUOTA_WAIT(snapshot.quota_job)) AC_I18N.bind($('quota-source'), () => AC_QUOTA_WAIT(snapshot.quota_job)); AC_I18N.bind($('job-state'), () => (job?.state === 'running' && job.kind !== 'quota' ? pretty(job.kind) + acMessage("room.in_progress") + (job.started_ms ? ' · ' + formatAge(now - job.started_ms) : '') : job?.state === 'failed' && job.kind !== 'quota' ? acMessage("room.action_needs_attention") : ''));
   // GitHub #979: the connection slot stays separate from the attention banner.
   const stale = AC_STALE(lastSnapshotAt, now), waiting = AC_WAIT.text(now); if (stale || waiting) AC_I18N.bind($('connection'), () => stale ? acMessage("room.local_connection_unavailable") : waiting); else if (connectionWaited && !pollFailures) AC_I18N.bind($('connection'), () => acMessage("room.connected_local_run")); connectionWaited = !!(stale || waiting); $('connection').classList.toggle('stale', !!stale);
   const box=$('run-attention'),attention=runAttention(snapshot)||stale;AC_I18N.text(box,attention);box.hidden=!attention;renderRunContext();
@@ -260,7 +260,10 @@ wireReviewFooter();wireVerifyFooter();wireDeniedFooter();$('tool-decision-allow'
 function autoQuotaRefresh(){if(roomStopped||!snapshot||snapshot.quota_job?.state==='running'||$('decision-dialog').open||toolBusy||snapshot.coordinator_busy||snapshot.report.state==='running')return;const agent=snapshot.report.plan.agents.find(a=>['claude','codex'].includes(a.parser)&&snapshot.quota_refresh_due?.[a.id]);if(agent)refreshQuota(agent.id);}
 let pollFailures=0;function pollFailed(e,background){if(!e.transport||!background||++pollFailures>=3){AC_I18N.bind($('connection'),()=>(acMessage("room.local_connection_unavailable")));notice(e.message,true);}}function pollSucceeded(){pollFailures=0;lastSnapshotAt=Date.now();}
 async function poll(background=false) {
-  if(polling||roomStopped)return;polling=true;
+  if(roomStopped)return;
+  return polling ||= pollOnce(background).finally(()=>{polling=null;});
+}
+async function pollOnce(background) {
   try{const kinds=JSON.stringify([...new Set((snapshot?.report?.plan?.agents||[]).map(a=>a.parser||'custom'))].sort());const next=await request({kind:'snapshot',quota_refresh_last:Object.fromEntries(quotaRefreshed),icons:!snapshot||kinds!==iconKinds});if(roomStopped)return;if(next.phase_transition&&window.acNextPhase?.follow){await window.acNextPhase.follow();return;}pollSucceeded();if(next.icons){iconCache=next.icons;iconKinds=JSON.stringify([...new Set((next.report?.plan?.agents||[]).map(a=>a.parser||'custom'))].sort());}const before=snapshot;if(!Object.hasOwn(next,'quota_job')&&before?.run_dir===next.run_dir)next.quota_job=before.quota_job;snapshot=next;globalThis.acRenderPhaseBlock?.($('phase-block'),snapshot.phase_block,request);if(!before||before.run_dir!==snapshot.run_dir){review=null;resetReviewEvidence();changeTab('activity');}window.acSessions?.observe(snapshot);followProgress(before);const job=snapshot.job;
     if(snapshot.automatic_merge_error&&poll.autoMergeError!==snapshot.automatic_merge_error.id){poll.autoMergeError=snapshot.automatic_merge_error.id;notice(snapshot.automatic_merge_error.error||acMessage('native.automatic_merge_paused_gate'),true);}
     if(job&&job.state!=='running'&&lastJob!==job.id&&job.kind!=='quota'){lastJob=job.id;
@@ -271,7 +274,7 @@ async function poll(background=false) {
       if(job.kind==='approve'&&review&&review.report.candidate?.commit===snapshot.report.candidate?.commit&&review.report.diff_hash===snapshot.report.diff_hash&&JSON.stringify(review.report.tests)===JSON.stringify(snapshot.report.tests))review.revision=snapshot.revision;
       for(const t of snapshot.report.tasks)if(t.feedback&&drafts.get(t.id)===t.feedback){drafts.delete(t.id);if(task()?.id===t.id&&!composing&&$('feedback').value===t.feedback)$('feedback').value='';}
     }}renderSnapshot();setTimeout(autoQuotaRefresh,0);await loadTask();
-  }catch(e){if(roomStopped)return;pollFailed(e,background);}finally{polling=false;}
+  }catch(e){if(roomStopped)return;pollFailed(e,background);}
 }
 for(const el of document.querySelectorAll('[data-tab]'))el.onclick=()=>el.dataset.tab==='review'?loadReview():changeTab(el.dataset.tab);
 $('live-write-dismiss').onclick=dismissLiveWriteNotice;
