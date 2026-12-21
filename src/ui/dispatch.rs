@@ -230,6 +230,7 @@ impl Room {
                             dir,
                             exe: startup.executable().to_owned(),
                             job: Mutex::new(None),
+                            quota_job: Default::default(),
                         });
                         next.automatic(startup.auto_resume())?;
                         *controller = Some(next);

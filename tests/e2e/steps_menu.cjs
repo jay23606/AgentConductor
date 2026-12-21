@@ -41,9 +41,15 @@ const steps = [
       await p.until(`q('start-bug-report').open && q('start-bug-report-files').querySelector('[data-bug-file]')`, 'bug report dialog with log files');
       await p.clickSelector('#start-bug-report button[value=zip]', 'Zip logs and open the issue');
       await noticeStarts(p, 'startup.bug_report_zipped', 'bug report zipped', 30000);
-      const opened = fixtures.opened(context).slice(before);
-      if (!opened.some(l => l.includes('/releases')) || !opened.some(l => l.includes('issues/new')) || !opened.some(l => l.includes('agentconductor-bug-report-') && !l.includes('issues/new')))
-        throw Error(`expected release notes, the issue form and the zip to be opened; got ${JSON.stringify(opened)}`);
+      const openedSince = () => fixtures.opened(context).slice(before);
+      const gotAll = lines => lines.some(l => l.includes('/releases')) &&
+        lines.some(l => l.includes('issues/new')) &&
+        lines.some(l => l.includes('agentconductor-bug-report-') && !l.includes('issues/new'));
+      for (let end = Date.now() + 10000; !gotAll(openedSince());) {
+        if (Date.now() > end) throw Error(`expected release notes, the issue form and the zip to be opened; got ${JSON.stringify(openedSince())}`);
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      const opened = openedSince();
       await menuItem(p, 'startup.user_manual', 'startup.menu_help');
       await p.until(`q('start-manual-dialog').open && text(q('start-manual-body')).length > 200`, 'user manual shown');
       await p.clickSelector('#start-manual-dialog button[value=close]', 'close manual');

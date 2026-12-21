@@ -28,6 +28,7 @@ const JS: &str = concat!(
     include_str!("ui/room_recovery.js"),
     include_str!("ui/room_transfer.js"),
     include_str!("ui/room_render.js"),
+    include_str!("ui/room_actions.js"),
     include_str!("ui/room.js")
 );
 /// ID catalogs and translation runtime, loaded before either page script.
@@ -235,6 +236,7 @@ impl Room {
             dir,
             exe: exe.canonicalize().map_err(|e| e.to_string())?,
             job: Mutex::new(None),
+            quota_job: Default::default(),
         });
         controller.automatic(enabled)?;
         Ok(Self {

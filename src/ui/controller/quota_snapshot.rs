@@ -83,6 +83,9 @@ impl Controller {
                     .document("approval")
                     .is_ok_and(|approval| approval["automatic"] == true))
             .into();
+            if let Some(quota) = self.quota_status() {
+                snapshot["quota_job"] = quota;
+            }
             snapshot["coordinator_busy"] = crate::leases::Lease::held(&self.dir.join("coordinator.lock")).unwrap_or(false).into();
             snapshot["repository_busy"] = Self::repository_busy(&report).unwrap_or(false).into();
             snapshot["phase_continuation"]=fs::read(self.dir.with_extension("phase-continuation.json")).ok().and_then(|bytes|serde_json::from_slice::<serde_json::Value>(&bytes).ok()).unwrap_or_default();
@@ -93,5 +96,21 @@ impl Controller {
             }
             snapshot
         })
+    }
+}
+
+impl Job {
+    pub(super) fn snapshot(&self) -> Result<serde_json::Value, String> {
+        let error = if self.finished && self.exit != Some(0) {
+            tail(&self.logs.join("stderr.log"), 4096)?
+        } else {
+            String::new()
+        };
+        let stale = error
+            .trim_end()
+            .ends_with("agentconductor: run changed since review; refresh before acting");
+        Ok(
+            serde_json::json!({"id":self.id,"kind":self.label,"started_ms":self.started_ms,"state":if !self.finished {"running"} else if self.exit==Some(0) {"completed"} else {"failed"},"exit_code":self.exit,"termination_signal":self.owner.termination_signal,"error":error,"stale":stale}),
+        )
     }
 }

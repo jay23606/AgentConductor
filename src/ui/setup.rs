@@ -119,16 +119,19 @@ impl Startup {
                     dir: root.join("quota-jobs"),
                     exe: exe.canonicalize().map_err(|e| e.to_string())?,
                     job: Mutex::new(None),
+                    quota_job: Default::default(),
                 },
                 chat_broker: Controller {
                     dir: root.join("chat-jobs"),
                     exe: exe.canonicalize().map_err(|e| e.to_string())?,
                     job: Mutex::new(None),
+                    quota_job: Default::default(),
                 },
                 broker: Controller {
                     dir: root,
                     exe: exe.canonicalize().map_err(|e| e.to_string())?,
                     job: Mutex::new(None),
+                    quota_job: Default::default(),
                 },
                 saved: Mutex::new(saved),
                 advance_error: Mutex::new(None),
@@ -279,8 +282,12 @@ mod snapshot;
 mod update_blockers;
 pub(crate) use profiles::{permission_preview, validate_catalog, validate_name, validate_profiles};
 
+mod automatic;
 mod chat;
 mod chat_progress;
+#[cfg(test)]
+#[path = "../../tests/unit/goal_deletion.rs"]
+mod goal_deletion_tests;
 mod jobs;
 mod lifecycle;
 mod master;
@@ -290,11 +297,4 @@ mod optimize;
 mod project;
 mod quota;
 mod run_binding;
-
-mod automatic;
-
-#[cfg(test)]
-#[path = "../../tests/unit/goal_deletion.rs"]
-mod goal_deletion_tests;
-
 mod workspace_briefing;

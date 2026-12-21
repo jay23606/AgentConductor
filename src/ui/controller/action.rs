@@ -78,6 +78,19 @@ pub(in crate::ui) enum Action {
     },
 }
 impl Action {
+    pub(super) fn retry_stale(&self) -> bool {
+        matches!(
+            self,
+            Self::NativeCallback { .. }
+                | Self::Resume {}
+                | Self::Effort { .. }
+                | Self::Model { .. }
+                | Self::Schedule { .. }
+                | Self::CoordinatorRequest { .. }
+                | Self::Revise { .. }
+        )
+    }
+
     pub(in crate::ui) fn label(&self) -> &'static str {
         match self {
             Self::Quota { .. } => "quota",

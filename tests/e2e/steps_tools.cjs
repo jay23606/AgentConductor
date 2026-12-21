@@ -122,32 +122,17 @@ const steps = [
       const row = `[...document.querySelectorAll('#sessions .session-choice')].find(b => visible(b) && !b.closest('.final-step') && text(b).includes('one.txt'))`;
       // The notice belongs to the refused task's card; select that task if another one is shown.
       await p.until(`${button} || (document.body.classList.contains('on-run') && (r => r && r.click())(${row}), false)`, 'refusal notice offers native_callback', 60000);
-      // The switch resumes through a Room action, which is refused while another Room job holds the
-      // slot, and a refused switch leaves the run blocked. The Room starts a quota refresh on opening,
-      // so the switch waits until every job of the run has ended a few seconds ago.
-      const run_ = path.join(root, fresh());
-      const settled = () => {
-        const jobs = fs.existsSync(run_) ? fs.readdirSync(run_).filter(n => n.startsWith('coordinator-ui-')).map(n => path.join(run_, n, 'process/owner.json')) : [];
-        return jobs.every(f => fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).phase === 'terminal' && Date.now() - fs.statSync(f).mtimeMs > 4000);
-      };
-      for (let end = Date.now() + 120000; !settled();) {
-        if (Date.now() > end) throw Error('a Room job kept running');
-        await new Promise(resolve => setTimeout(resolve, 500));
+      const runDir = path.join(root, fresh());
+      const report = () => JSON.parse(fs.readFileSync(path.join(runDir, 'report.json'), 'utf8'));
+      await p.run(`${button}.click(); return true;`);
+      await p.until(`q('decision-dialog').open`, 'native_callback asks to confirm');
+      await p.click('dialog-confirm', 'confirm native_callback');
+      for (let end = Date.now() + 60000; report().plan.agents.find(x => x.id === 'claude-e2e')?.permission_mode !== 'native_callback';) {
+        const refusal = await p.run(`return !q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'));`);
+        if (refusal) throw Error(`native_callback refused: ${refusal}`);
+        if (Date.now() > end) throw Error('native_callback was not saved');
+        await new Promise(resolve => setTimeout(resolve, 200));
       }
-      const agent = async () => JSON.parse(fs.readFileSync(path.join(run_, 'report.json'), 'utf8')).plan.agents.find(x => x.id === 'claude-e2e')?.permission_mode;
-      for (let attempt = 0; attempt < 5 && (attempt === 0 || await agent() !== 'native_callback'); attempt++) {
-        await p.until(`${button}`, 'native_callback action available', 60000);
-        // A previous refused action leaves an error notice on screen for 11 seconds.
-        await p.until(`q('notice').hidden || !q('notice').classList.contains('error')`, 'prior notice cleared', 15000);
-        await p.run(`${button}.click(); return true;`);
-        await p.until(`q('decision-dialog').open`, 'native_callback asks to confirm');
-        await p.click('dialog-confirm', 'confirm native_callback');
-        const refused = await p.until(`!q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'))`, 'switch answered', 5000).catch(() => '');
-        if (refused && !/run changed since review|another UI action is still running/i.test(refused)) throw Error(`native_callback refused: ${refused}`);
-        const end = Date.now() + 6000;
-        while (Date.now() < end && await agent() !== 'native_callback' && !refused) await new Promise(resolve => setTimeout(resolve, 200));
-      }
-      if (await agent() !== 'native_callback') throw Error('native_callback was not saved after retrying revision conflicts');
       // The Room resumes the refused task by itself once the switch is made.
       for (let end = Date.now() + 120000; (await context.state()).run_state === 'blocked';) {
         if (Date.now() > end) throw Error('the run stayed blocked after the switch');

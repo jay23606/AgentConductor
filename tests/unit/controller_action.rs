@@ -148,3 +148,63 @@ fn merge_requires_matching_approval_and_blocked_actions_cannot_reach_spawn() {
         crate::ui::messages::text("native.scope_failure_use_recovery")
     );
 }
+
+#[test]
+fn action_dispatch_marks_only_non_evidence_stale_refusals() {
+    let dir = std::env::temp_dir().join(format!(
+        "ac-room-stale-{}",
+        crate::native_guard::session_id().unwrap()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let mut store = Store::open(dir.join("state.sqlite")).unwrap();
+    store
+        .record_workflow(&json!(report("waiting_approval")), "fixture")
+        .unwrap();
+    drop(store);
+    let controller = Controller {
+        dir: dir.clone(),
+        exe: dir.join("must-not-launch"),
+        job: Default::default(),
+        quota_job: Default::default(),
+    };
+    for action in [
+        json!({"kind":"native_callback","agent":"one"}),
+        json!({"kind":"resume"}),
+        json!({"kind":"effort","task":"a"}),
+        json!({"kind":"model","task":"a","model":"m"}),
+        json!({"kind":"schedule","task":"a","at":"2030-01-01T00:00:00Z"}),
+        json!({"kind":"coordinator_request","message":"Check"}),
+        json!({"kind":"revise","task":"a","feedback":"Check"}),
+    ] {
+        let result = controller
+            .action(ActionRequest {
+                revision: "stale".into(),
+                action: serde_json::from_value(action).unwrap(),
+            })
+            .unwrap();
+        assert_eq!(result["accepted"], false);
+        assert_eq!(result["stale"], true);
+    }
+    for action in [
+        json!({"kind":"approve","sha":"exact"}),
+        json!({"kind":"merge","sha":"exact"}),
+        json!({"kind":"reject","reason":"No"}),
+        json!({"kind":"recover"}),
+        json!({"kind":"scope_recovery","task":"a","paths":[],"digest":"exact"}),
+    ] {
+        let result = controller.action(ActionRequest {
+            revision: "stale".into(),
+            action: serde_json::from_value(action).unwrap(),
+        });
+        assert_eq!(
+            result.unwrap_err(),
+            crate::ui::messages::text("native.run_changed_since_review_refresh_before_acting")
+        );
+    }
+    assert!(controller.poll().unwrap().is_null());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[cfg(unix)]
+#[path = "controller_concurrency.rs"]
+mod concurrency;

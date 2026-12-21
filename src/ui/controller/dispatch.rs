@@ -5,9 +5,10 @@ impl Controller {
         &self,
         request: ActionRequest,
     ) -> Result<serde_json::Value, String> {
-        if !matches!(request.action, Action::Quota { .. }) {
-            workflow::ensure_goal_mutable(&workflow::load(&self.dir)?)?;
+        if let Action::Quota { agent } = request.action {
+            return self.start_quota(agent);
         }
+        workflow::ensure_goal_mutable(&workflow::load(&self.dir)?)?;
         if let Action::Stop { reason } = &request.action {
             workflow::stop(&self.dir, reason)?;
             return Ok(
@@ -40,6 +41,10 @@ impl Controller {
         }
         let report = workflow::load(&self.dir)?;
         if workflow::revision(&report)? != request.revision {
+            if request.action.retry_stale() {
+                return Ok(serde_json::json!({"accepted":false,"stale":true,"message":
+                    crate::ui::messages::text("native.run_changed_since_review_refresh_before_acting")}));
+            }
             return Err(crate::ui::messages::text(
                 "native.run_changed_since_review_refresh_before_acting",
             )
@@ -49,9 +54,9 @@ impl Controller {
             request.action,
             Action::Approve { .. } | Action::Merge { .. }
         );
-        if (approval || matches!(request.action, Action::Quota { .. }))
+        if approval
             && (crate::leases::Lease::held(&self.dir.join("coordinator.lock"))?
-                || approval && Self::repository_busy(&report)?)
+                || Self::repository_busy(&report)?)
         {
             return Err(crate::ui::messages::text("native.repository_action_finishing").into());
         }
