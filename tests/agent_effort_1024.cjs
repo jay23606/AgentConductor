@@ -33,6 +33,7 @@ const preset="SIM.home.run_available=true;SIM.home.run_state='stopped';SIM.room.
   await wait(()=>SIM.log.some(e=>e.kind==='action'&&e.p.action.kind==='effort'),'effort sent');
   const sent=SIM.log.filter(e=>e.kind==='action'&&e.p.action.kind==='effort').at(-1).p.action;
   if(sent.effort!=='low'||!sent.task)throw Error('effort action: '+JSON.stringify(sent));
+  await wait(()=>!document.getElementById('set-effort').disabled,'effort control released');
   pick.value='';document.getElementById('set-effort').click();
   await wait(()=>SIM.log.filter(e=>e.kind==='action'&&e.p.action.kind==='effort').length===2,'clear sent');
   if(SIM.log.filter(e=>e.kind==='action'&&e.p.action.kind==='effort').at(-1).p.action.effort!==null)throw Error('empty choice clears');
