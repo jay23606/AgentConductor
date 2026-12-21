@@ -5435,5 +5435,5 @@ Trace: UC-112 / QAS-118 / DD-131. Account metadata refresh must leave Room contr
 
 - [x] Plan: link the issue branch and define one-click regression checks for Resume and callback switching.
 - [x] Task: reproduce with the one-click checks, then separate quota execution, queue callback resume in the controller, and distinguish stale action refusals.
-- [ ] Verify: run controller regression tests and the full macOS E2E without test retries.
-- [ ] Completed: hand the verified PR head to Claude for independent E2E and merge review.
+- [x] Verify: run controller regression tests and the full macOS E2E without test retries (38/38 on 8f5c4dde; layout fix re-checked on ad2f201e).
+- [x] Completed: independent E2E and merge (PR #1378); shipped in hotfix 0.3.2.1.
