@@ -61,7 +61,7 @@ fn planning_while_the_project_is_locked_does_not_create_a_job_or_goal() {
 }
 
 #[tokio::test]
-async fn room_refuses_approval_and_quota_while_the_coordinator_owns_the_run() {
+async fn room_refuses_approval_but_accepts_quota_while_the_coordinator_owns_the_run() {
     let (root, plan) = support::setup("shared");
     let repo = root.join("repo");
     let dir = root.join("run");
@@ -72,18 +72,21 @@ async fn room_refuses_approval_and_quota_while_the_coordinator_owns_the_run() {
     let lease = Lease::acquire(&dir.join("coordinator.lock")).unwrap();
     let locked = send(json!({"kind":"snapshot","room":true})).unwrap();
     assert_eq!(locked["coordinator_busy"], true);
-    for action in [
-        json!({"kind":"approve","sha":candidate}),
-        json!({"kind":"quota","agent":"mock"}),
-    ] {
-        assert_eq!(
-            send(
-                json!({"kind":"action","room":true,"revision":locked["revision"],"action":action})
-            )
-            .unwrap_err(),
-            busy_message()
-        );
-    }
+    assert_eq!(
+        send(
+            json!({"kind":"action","room":true,"revision":locked["revision"],
+            "action":{"kind":"approve","sha":candidate}})
+        )
+        .unwrap_err(),
+        busy_message()
+    );
+    let quota = send(
+        json!({"kind":"action","room":true,"revision":locked["revision"],
+        "action":{"kind":"quota","agent":"mock"}}),
+    )
+    .unwrap();
+    assert_eq!(quota["accepted"], true);
+    assert_eq!(quota["kind"], "quota");
     let blocked = std::process::Command::new(exe())
         .arg("approve")
         .arg(&dir)
