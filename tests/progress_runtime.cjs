@@ -73,8 +73,8 @@ assert.equal(quotaWait({ kind: 'quota', state: 'completed' }, now), '');
 assert.equal(quotaWait(null, now), '');
 assert.equal(quotaWait({ kind: 'resume', state: 'running' }, now), '', 'another job is not a usage query');
 assert.ok(!startup.includes('AC_QUOTA_WAIT') && !startup.includes('quotaAgent'), 'the agent cards show no usage-query text');
-assert.ok(room.includes("AC_PRESS.hold($('quota-refresh'),!!AC_QUOTA_WAIT(snapshot.job))"), 'the refresh button is marked while the query runs');
-assert.ok(room.includes("AC_I18N.bind($('quota-source'), () => AC_QUOTA_WAIT(snapshot.job))"), 'the source line counts it every second');
+assert.ok(room.includes("AC_PRESS.hold($('quota-refresh'),!!AC_QUOTA_WAIT(snapshot.quota_job))"), 'the refresh button is marked while the query runs');
+assert.ok(room.includes("AC_I18N.bind($('quota-source'), () => AC_QUOTA_WAIT(snapshot.quota_job))"), 'the source line counts it every second');
 
 // The start is sent to the right element (it threw before sending since #38).
 assert.ok(!startup.includes("'start-run-progress')"), 'q() adds the start- prefix itself');
