@@ -32,7 +32,11 @@ const steps = [
       await p.click('start-settings-button', 'Settings');
       await p.until(`q('start-settings').open && visible(q('start-mcp-settings'))`, 'Settings dialog');
       await p.click('start-mcp-settings', 'MCP servers');
-      await p.until(`q('start-mcp-dialog').open && visible(q('start-mcp-json'))`, 'MCP dialog');
+      await p.until(`q('start-mcp-dialog').open`, 'MCP dialog');
+      if (!await p.run(`return q('start-mcp-advanced').open;`)) {
+        await p.clickSelector('#start-mcp-advanced > summary', 'Open advanced JSON import');
+      }
+      await p.until(`q('start-mcp-advanced').open && visible(q('start-mcp-json'))`, 'MCP JSON editor open');
       const server = [process.platform === 'win32' ? 'python' : 'python3', path.resolve(__dirname, '../support/mcp_server.py'), 'sources'];
       await p.fill('start-mcp-json', JSON.stringify({mcp: {docs: {type: 'local', timeout: 30000, command: server}}}));
       await p.click('start-mcp-import', 'Import the settings');
