@@ -282,8 +282,12 @@ mod snapshot;
 mod update_blockers;
 pub(crate) use profiles::{permission_preview, validate_catalog, validate_name, validate_profiles};
 
+mod automatic;
 mod chat;
 mod chat_progress;
+#[cfg(test)]
+#[path = "../../tests/unit/goal_deletion.rs"]
+mod goal_deletion_tests;
 mod jobs;
 mod lifecycle;
 mod master;
@@ -293,11 +297,4 @@ mod optimize;
 mod project;
 mod quota;
 mod run_binding;
-
-mod automatic;
-
-#[cfg(test)]
-#[path = "../../tests/unit/goal_deletion.rs"]
-mod goal_deletion_tests;
-
 mod workspace_briefing;
