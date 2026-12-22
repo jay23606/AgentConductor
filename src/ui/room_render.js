@@ -172,7 +172,6 @@ function renderCoordinator(data) {
   renderRawLog($('stdout'),data.stdout,'room.no_verification_output_yet');renderRawLog($('stderr'),data.stderr,'room.no_errors_logged');
   AC_I18N.replace($('lessons'),node('p',()=>(acMessage("room.lessons_belong_to_tasks_select_a_task_to")),'empty'));
   globalThis.acGoalReadOnly?.room(snapshot);
-  refreshReviewEvidence(r);
 }
 function renderTask(data) {
   const t=task(),p=planTask();if(!t||data.task.id!==t.id)return;
@@ -214,7 +213,6 @@ function renderTask(data) {
   const u=data.usage;AC_I18N.bind($('tokens'),()=>(u&&typeof u.input_tokens==='number'?acMessage("room.in_out", {value1:u.input_tokens.toLocaleString(),value2:(u.output_tokens||0).toLocaleString()}):acMessage("room.not_reported")));
   const duration=t.started_ms?(Number(t.finished_ms||Date.now())-Number(t.started_ms))/1000:null;AC_I18N.bind($('duration'),()=>(duration===null?'—':`${Math.max(0,duration).toFixed(1)}s`));
   globalThis.acGoalReadOnly?.room(snapshot);
-  refreshReviewEvidence(r);
 }
 function renderTools() {
   const focused=document.activeElement?.dataset?.requestId;

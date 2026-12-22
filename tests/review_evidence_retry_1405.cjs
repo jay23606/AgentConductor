@@ -27,6 +27,7 @@ const cases = {
   stale: `if(attempts === 1) SIM.room.revision = 'x2';`,
   failure: `if(attempts === 1) throw Error('temporary evidence failure');`,
   changed: '',
+  task: '',
 };
 const chrome = findChrome();
 if (!chrome) process.exit(77);
@@ -42,7 +43,9 @@ execFileSync(process.execPath, ['tests/ui_sim/build.cjs', process.cwd(), file]);
       if (process.argv[2] && process.argv[2] !== kind) continue;
       const url = pathToFileURL(file).href;
       await browser.goto(url);
-      await browser.eval(`sessionStorage.setItem('SIM_PRESET',${JSON.stringify(common.replace('INJECT', injection))})`);
+      const preset = common.replace('INJECT', injection) + (kind === 'task'
+        ? "SIM.home.run_state='running';SIM.room.report.state='running';SIM.room.report.tasks[0].status='running';" : '');
+      await browser.eval(`sessionStorage.setItem('SIM_PRESET',${JSON.stringify(preset)})`);
       await browser.goto(url);
       const result = await browser.eval(`(async () => {
         const q = id => document.getElementById(id), primary = q('review-primary');
@@ -51,6 +54,14 @@ execFileSync(process.execPath, ['tests/ui_sim/build.cjs', process.cwd(), file]);
           while (!condition() && Date.now()<end) await wait(50);
           if (!condition()) throw Error(label + ' (evidence requests: ' + attempts + ')');
         };
+        if (${JSON.stringify(kind)} === 'task') {
+          await until(() => !q('start-tab-tasks').disabled, 'task step available');
+          q('start-tab-tasks').click();
+          await until(() => SIM.log.some(item => item.kind === 'task'), 'running task requested');
+          await wait(100);
+          if (q('notice').textContent.includes('is not defined')) throw Error(q('notice').textContent);
+          return {task:true};
+        }
         await until(() => !q('start-tab-merge').disabled, 'review step available');
         q('start-tab-merge').click();
         const changed = ${JSON.stringify(kind)} === 'changed';
@@ -78,6 +89,11 @@ execFileSync(process.execPath, ['tests/ui_sim/build.cjs', process.cwd(), file]);
         }
         return {attempts, mode:primary.dataset.mode};
       })()`);
+      if (kind === 'task') {
+        assert.deepEqual(result, {task:true}, kind);
+        console.log('running task renders without a review evidence error');
+        continue;
+      }
       assert.deepEqual(result, {attempts:2,mode:'merge'}, kind);
       console.log(kind + ': review evidence recovered with two requests');
     }
