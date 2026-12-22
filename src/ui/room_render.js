@@ -72,6 +72,7 @@ function renderSnapshot() {
   for(const id of ['approve','merge'])AC_I18N.bind($(id),()=>locking?acMessage('native.repository_action_finishing'):'','title');
   renderReviewFooter(r);renderVerifyFooter(r);renderVerificationHandoff(snapshot);renderGoalInfo(r);renderRunRecovery(r);renderQuota(a);renderTools();{const g=document.querySelector('.gates-nav');$('open-review').hidden=!['waiting_approval','approved','completed','rejected'].includes(r.state);$('open-tools').hidden=Number($('tool-count').textContent)===0;g.hidden=[...g.querySelectorAll('button')].every(b=>b.hidden);}acStatusRepository.render($('connection').parentElement,window.acRepositoryIdentity);AC_I18N.bind($('connection'),()=>((typeof AC_WAIT!=='undefined'&&AC_WAIT.text())||acMessage("room.connected_local_run")));
   globalThis.acGoalReadOnly?.room(snapshot);
+  refreshReviewEvidence(r);
 }
 // GitHub #1310: the whole command or path behind a tool line, for the folded detail; null when the line already shows it.
 function toolInput(input){const i=input&&typeof input==='object'?input:{};const full=i.command??i.file_path??i.filePath??i.path??i.pattern??i.url??i.query;const text=typeof full==='string'?full:Object.keys(i).length?JSON.stringify(i,null,2):'';return text.includes('\n')||text.length>200?text:null;}
@@ -141,7 +142,7 @@ function activityReports(reports, error, at) {
   return [...entries, {seq:'legacy:'+error, at, kind, text:error}];
 }
 function renderCoordinator(data) {
-  if(!coordinatorView)return;const r=snapshot.report;verifyRows(r);reviewSummary(r);/* GitHub #1238: evidence loaded before the merge is reloaded once the run is completed. */if(reviewMode(r)&&(r.candidate||r.state==='completed')&&(!review||review.report?.state!==r.state)&&renderCoordinator.loading!==snapshot.run_dir+r.state){renderCoordinator.loading=snapshot.run_dir+r.state;loadReview(false);}
+  if(!coordinatorView)return;const r=snapshot.report;verifyRows(r);reviewSummary(r);
   const reports = activityReports(data.reports, r.error);
   renderActivityTimeline('coordinator', [data.history,data.judgments,r.state,r.tasks,r.tests], reports, () => {
     const timeline = [
@@ -171,6 +172,7 @@ function renderCoordinator(data) {
   renderRawLog($('stdout'),data.stdout,'room.no_verification_output_yet');renderRawLog($('stderr'),data.stderr,'room.no_errors_logged');
   AC_I18N.replace($('lessons'),node('p',()=>(acMessage("room.lessons_belong_to_tasks_select_a_task_to")),'empty'));
   globalThis.acGoalReadOnly?.room(snapshot);
+  refreshReviewEvidence(r);
 }
 function renderTask(data) {
   const t=task(),p=planTask();if(!t||data.task.id!==t.id)return;
@@ -212,6 +214,7 @@ function renderTask(data) {
   const u=data.usage;AC_I18N.bind($('tokens'),()=>(u&&typeof u.input_tokens==='number'?acMessage("room.in_out", {value1:u.input_tokens.toLocaleString(),value2:(u.output_tokens||0).toLocaleString()}):acMessage("room.not_reported")));
   const duration=t.started_ms?(Number(t.finished_ms||Date.now())-Number(t.started_ms))/1000:null;AC_I18N.bind($('duration'),()=>(duration===null?'—':`${Math.max(0,duration).toFixed(1)}s`));
   globalThis.acGoalReadOnly?.room(snapshot);
+  refreshReviewEvidence(r);
 }
 function renderTools() {
   const focused=document.activeElement?.dataset?.requestId;

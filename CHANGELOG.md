@@ -10,6 +10,7 @@ the GitHub Release notes for its tag.
 
 - At narrow widths, the active step keeps its full label and the other steps show their number or check mark (#1401).
 - Approved and completed goals no longer show the instructions for enabling approval (#1402).
+- Review evidence reloads after a stale response or temporary failure, so an approved candidate can be merged. A changed candidate needs a fresh review (#1405).
 
 ## v0.3.3.0
 

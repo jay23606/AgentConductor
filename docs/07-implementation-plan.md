@@ -5493,3 +5493,13 @@ Trace: DD-222 for the shared stepper; see the #689 review footer verification ab
 - [x] Task: keep the active tab's full label with accessible names and tooltips on all tabs. Show the approval hint only while awaiting approval, and retain the busy notes.
 - [x] Verify: `tests/step_tabs_geometry.cjs` and `tests/review_footer_runtime.cjs` fail on the prior UI and pass after the fixes.
 - [ ] Completed: merge after independent E2E and screen review.
+
+
+### #1405 Recover unavailable or stale review evidence
+
+Trace: UC-146 / FR-141 / QAS-152 / DD-166.
+
+- [x] Plan: reproduce the approved state after a stale response and after the first evidence request fails.
+- [x] Task: retry evidence with bounded backoff and one request in flight. A changed candidate requires an explicit review, and actions still submit the displayed revision.
+- [x] Verify: `tests/review_evidence_retry_1405.cjs` covers both recovery paths, candidate changes and overlapping requests.
+- [ ] Completed: merge after independent release verification.
