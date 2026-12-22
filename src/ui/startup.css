@@ -251,3 +251,12 @@ header.titlebar{border-bottom:1px solid var(--bar-line)}
 
 .required-mark{color:var(--err)}
 .required-hint{color:var(--err);font-size:.8rem;margin:.25rem 0 0}
+
+/* #1401: keep the active label intact when the center pane cannot fit all captions. */
+.startup-tabs{container-type:inline-size}
+@container (max-width:680px){
+ .startup-tabs .step-group[data-group],.startup-tabs [role="tab"]{flex:none}
+ .startup-tabs .tabs-group-name .group-label{display:none}
+ .startup-tabs [role="tab"]:not([aria-selected="true"])>span:last-child{display:none}
+}
+@container (max-width:440px){.startup-tabs .tabs-group-name{display:none}}

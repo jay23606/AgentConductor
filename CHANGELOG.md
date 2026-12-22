@@ -8,6 +8,9 @@ the GitHub Release notes for its tag.
 
 - Plan review keeps the first line of the prompt as each task title and the full prompt in its editor. A path warning appears below the task list when owned paths overlap (#1396).
 
+- At narrow widths, the active step keeps its full label and the other steps show their number or check mark (#1401).
+- Approved and completed goals no longer show the instructions for enabling approval (#1402).
+
 ## v0.3.3.0
 
 - Review a finished candidate from the messenger: listed review approvers can reply `merge`, `changes` or `reject` with the code in the notice. It is off by default, separate from tool request approvers, and works while the app is open (#1385).

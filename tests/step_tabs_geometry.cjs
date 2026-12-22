@@ -5,18 +5,25 @@ const root=process.cwd(),{findChrome,launch}=require(path.join(root,'tests/desig
 const chrome=findChrome();if(!chrome){console.log('step tabs skipped: no Chrome');process.exit(77);}
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ac-step-tabs-'));
 execFileSync(process.execPath,[path.join(root,'tests/ui_sim/build.cjs'),root,path.join(dir,'app.html')]);
-(async()=>{try{for(const width of [650,840,1280]){const browser=await launch(chrome,{width,height:960});try{
+(async()=>{try{for(const width of [650,840,960,1280]){const browser=await launch(chrome,{width,height:960});try{
  await browser.goto(pathToFileURL(path.join(root,'docs/design/approved-goal-ui/preview.html')).href+'?theme=light#0');
  const mock=await browser.eval(`(()=>{let s=document.createElement('style');s.textContent='.win{width:calc(100vw + 2px)!important;max-width:none!important}';document.head.append(s);return [...document.querySelectorAll('.tabs .step-group')].map(e=>e.getBoundingClientRect().width)})()`);
  await browser.goto(pathToFileURL(path.join(dir,'app.html')).href);
  const app=await browser.eval(`(()=>{let p=document.querySelector('#start-step-tabs'),g=[...p.querySelectorAll('.step-group')];return {available:p.clientWidth,used:g.reduce((n,e)=>n+e.getBoundingClientRect().width,0)+parseFloat(getComputedStyle(p).gap)*2,groups:g.map(e=>e.getBoundingClientRect().width)}})()`);
- assert(app.used<=app.available+1,'app groups fit within navigation');
+ assert(app.used<=app.available+1,`app groups fit within navigation at ${width}px: ${JSON.stringify(app)}`);
  mock.forEach((v,i)=>assert(Math.abs(v-app.groups[i])<1,`mock group ${i}: ${v} vs ${app.groups[i]} at ${width}px`));
  for(const lang of ['ko','en']){
-  const tabs=await browser.eval(`(()=>{AC_I18N.set('${lang}');return [...document.querySelectorAll('#start-step-tabs [role=tab]')].map(e=>{const l=e.querySelector('span:last-child');return {name:l.textContent.trim(),title:e.title,truncated:l.scrollWidth>l.clientWidth+1}})})()`);
-  assert.equal(tabs.length,6);
-  assert(tabs.every(t=>t.name&&t.title===t.name),`${lang} requires per-tab localized full-label titles: ${JSON.stringify(tabs)}`);
-  if(width===650)assert(tabs.some(t=>t.truncated),'narrow layout exercises ellipsis');
+  const states=await browser.eval(`(()=>{AC_I18N.set('${lang}');const nav=document.querySelector('#start-step-tabs'),tabs=[...nav.querySelectorAll('[role=tab]')];const active=tabs.map(t=>t.getAttribute('aria-selected'));const states=tabs.map((_,i)=>{tabs.forEach((t,j)=>t.setAttribute('aria-selected',String(i===j)));return {fits:nav.scrollWidth<=nav.clientWidth+1,tabs:tabs.map((t,j)=>{const l=t.lastElementChild;return {selected:i===j,name:l.textContent.trim(),title:t.title,aria:t.getAttribute('aria-label'),shown:l.getClientRects().length>0,clipped:l.scrollWidth>l.clientWidth+1};})};});tabs.forEach((t,i)=>t.setAttribute('aria-selected',active[i]));return states;})()`);
+  for(const state of states){
+   assert.equal(state.tabs.length,6);
+   assert(state.fits,`${lang} causes horizontal scrolling at ${width}px`);
+   for(const tab of state.tabs){
+    assert(!tab.shown||!tab.clipped,`${lang} clipped '${tab.name}' at ${width}px`);
+    assert(!tab.selected||tab.shown,`${lang} hid current tab '${tab.name}' at ${width}px`);
+    assert(tab.name&&tab.title===tab.name&&tab.aria===tab.name,`${lang} requires accessible names and tooltips`);
+   }
+   if(width===1280)assert(state.tabs.every(t=>t.shown),'wide layout keeps every label');
+  }
  }
  for(let i=0;i<6;i++){
   const rect=await browser.eval(`(()=>{const r=document.querySelectorAll('#start-step-tabs [role=tab]')[${i}].getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
