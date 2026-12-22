@@ -5,6 +5,6 @@
 3. Apply a systems-architecture method from requirements analysis through implementation: `Requirements → Business Goals → System Features → Use Cases → Functional/Non-functional Analysis → QAS → Design Drivers → System Architecture`.
 4. Register each newly requested enhancement as a GitHub issue with the `enhancement` label. Reflect it in requirements and design documents before implementation. Implement reported GitHub issues, prioritizing bugs before enhancements.
 5. Write all project documents in English; communicate with the user in Korean.
-6. Make active use of RTK, Ponytail, Graphify, and CocoIndex.
+6. Graphify (`graphify query`) and CocoIndex (`ccc search`) indexes exist for questions that span many files.
 7. For each completed unit, record the work in AgentMemory and curate reusable knowledge using the llm-wiki approach.
 8. Continue implementation and verification until the requested deliverable is complete; do not treat an intermediate code change or an unverified build as completion.

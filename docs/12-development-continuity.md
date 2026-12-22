@@ -24,34 +24,3 @@ The receiving agent recalls shared memory, checks actual Git history and CI, and
 preserves local changes before updating the checkout. A different checkout path is
 not evidence that work is missing. Do not blindly replay an older patch if the
 remote history already includes it. Revalidate source fingerprints after integration.
-
-## Reconciliation on 2026-10-10
-
-Claude worked in `USERHOME/Development/AgentConductor`; Codex worked in
-`USERHOME/Documents/ChatGPT/AgentConductor`. GitHub main reached `2211ba3`,
-19 commits after `3eb669c`. The first new commit, `cff4646`, incorporated the pending
-Codex continuation work. The older Codex changes were preserved in Git stash
-`codex pre-Claude synchronization: continuation checkpoint preserved`; retain it
-until the source and evidence reconciliation is complete.
-
-CI run [38037224504](https://github.com/neodamul/AgentConductor/actions/runs/38037224504)
-on `bbabefe` completed with macOS success and Windows test failure. Windows compilation,
-the three Job Object tests and the WebView2 window smoke test passed. The failed gate
-test reached successful single-consumption assertions, then attempted directory
-cleanup while a reopened SQLite store was still alive (Windows error 32).
-
-Remaining priorities: verify the cleanup correction on native Windows; implement
-DD-41 source/test separation and the 500-line CI limit; finish DD-40 wiki and Windows
-icon evidence; validate native Korean IME and modal accessibility; package verified
-macOS/Windows binaries with checksums and license notices for the private Release.
-The full product acceptance backlog remains authoritative in the implementation plan.
-
-## Canonical checkout update
-
-The operator confirmed the path change on 2026-10-10. Codex app project registration
-now points to `USERHOME/Development/AgentConductor`. Use that checkout for
-future work. The previous Documents/ChatGPT checkout remains an untouched backup
-of pending implementation and verification. The new checkout received the committed
-handoff and DD-41 patch without replacing `.claude/`. Verification evidence was
-copied with an explicit migration manifest; do not mislabel the pre-migration full
-regression as a new-path rerun.
