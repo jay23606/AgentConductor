@@ -229,14 +229,6 @@ async function decision(title,description,evidence,needsReason=false,confirm=acM
   return new Promise(resolve=>dialog.addEventListener('close',()=>resolve(dialog.returnValue==='confirm'?(needsReason?$('dialog-reason').value:true):null),{once:true}));
 }
 async function briefTeam(){return window.acBriefing.open({request,notice});}
-async function loadReview(activate=true) {
-  try{const run=snapshot?.run_dir,next=await request({kind:'evidence'});if(roomStopped||snapshot?.run_dir!==run)return;review=next;if(coordinatorView)reviewSummary(snapshot.report);AC_I18N.bind($('review-caption'),()=>(review.report.candidate?acMessage("room.candidate_exact_captured_evidence", {value1:review.report.candidate.commit.slice(0,12)}):acMessage("room.no_candidate_is_available")));
-    AC_I18N.replace($('test-results'),...review.test_output.map(t=>{const el=node('article',undefined,'test-result'+(!(t.passed??(t.exit_code===0&&!t.timed_out))?' failed':''));el.append(node('strong',()=>(acMessage("room.exit", {value1:(t.passed??(t.exit_code===0&&!t.timed_out))?'✓':'×',value2:t.task,value3:t.exit_code??acMessage("room.unknown"),value4:t.timed_out?acMessage("common.timeout"):''}))));if(t.stdout||t.stderr)el.append(node('pre',t.stdout+'\n'+t.stderr));return el;}));
-    AC_I18N.replace($('diff'),...review.diff.split('\n').map(line=>node('span',line||' ','diff-line'+(line.startsWith('+')?' add':line.startsWith('-')?' remove':line.startsWith('@@')?' hunk':''))));
-    if(review.truncated){$('diff').append(node('span','…','diff-line muted'),node('span',()=>acMessage("room.full_diff_cli",{command:'agentconductor diff "'+snapshot.run_dir+'"'}),'diff-line muted'));notice(()=>acMessage("room.diff_exceeds_the_inline_review_limit_use_the"));}
-    if(activate)changeTab('review');renderSnapshot();
-  }catch(e){notice(e.message,true);}
-}
 // GitHub #684: a live tool request is decided in the task card's footer (as in the mock), not in a modal; the card's notice shows the
 // exact input. A request brings its task forward once; the direction field is replaced by the decision while one is pending.
 // GitHub #1046: deciding re-runs the tool check (Git can be slow), so the click waits as long as that check may take; a decision
@@ -271,7 +263,7 @@ async function pollOnce(background) {
       // Feedback or an approval sent to a run that is not running continues it.
       if(resumeAfter&&job.kind===resumeAfter){resumeAfter=null;if(job.state!=='failed'&&['ready','stopped'].includes(snapshot.report.state))setTimeout(()=>act({kind:'resume'}),0);}if(job.state==='failed')notice(()=>(job.error||(job.termination_signal?acMessage("room.action_terminated_by_signal_previous_evidence_is_retained", {value1:job.termination_signal}):acMessage("room.action_failed_previous_evidence_is_retained"))),true);else{
       notice(()=>(acMessage("room.finished_run", {value1:pretty(job.kind),value2:pretty(snapshot.report.state)})));
-      if(job.kind==='approve'&&review&&review.report.candidate?.commit===snapshot.report.candidate?.commit&&review.report.diff_hash===snapshot.report.diff_hash&&JSON.stringify(review.report.tests)===JSON.stringify(snapshot.report.tests))review.revision=snapshot.revision;
+      if(job.kind==='approve'&&review&&sameReviewEvidence(review.report,snapshot.report))review.revision=snapshot.revision;
       for(const t of snapshot.report.tasks)if(t.feedback&&drafts.get(t.id)===t.feedback){drafts.delete(t.id);if(task()?.id===t.id&&!composing&&$('feedback').value===t.feedback)$('feedback').value='';}
     }}renderSnapshot();setTimeout(autoQuotaRefresh,0);await loadTask();
   }catch(e){if(roomStopped)return;pollFailed(e,background);}
@@ -295,5 +287,5 @@ document.addEventListener('keydown',roomShortcut);
 // DD-71: 1 s while the run or an action is active, 5 s when idle, paused while hidden.
 let roomTimer=null,roomStopped=false;function roomSchedule(){clearTimeout(roomTimer);if(roomStopped||document.hidden)return;const fast=snapshot?.job?.state==='running'||snapshot?.quota_job?.state==='running'||['running','ready','waiting_availability'].includes(snapshot?.report?.state);roomTimer=setTimeout(async()=>{await poll(true);roomSchedule();},fast?1000:5000);}
 const roomVisibility=()=>{activityScheduleSeen();if(document.hidden)clearTimeout(roomTimer);else if(!roomStopped)poll(true).then(roomSchedule);};document.addEventListener('visibilitychange',roomVisibility);
-const roomLanguage=()=>{if(!roomStopped&&snapshot){sessionStamp='';renderSnapshot();loadTask();if(review&&activeTab==='review')loadReview();}};document.addEventListener('ac-language-change',roomLanguage);
+const roomLanguage=()=>{if(!roomStopped&&snapshot){sessionStamp='';renderSnapshot();loadTask();}};document.addEventListener('ac-language-change',roomLanguage);
 activityTimelineOpened();poll(true).then(roomSchedule);window.stopRoom=()=>{roomStopped=true;clearTimeout(activitySeenTimer);clearTimeout(roomTimer);document.removeEventListener('visibilitychange',roomVisibility);document.removeEventListener('keydown',roomShortcut);document.removeEventListener('ac-language-change',roomLanguage);};
