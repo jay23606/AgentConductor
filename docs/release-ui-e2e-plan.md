@@ -15,8 +15,8 @@ Every release is currently checked by hand with this walkthrough:
 5. Exercise every feature from the UI.
 
 This plan replaces the manual walkthrough with an automated scenario suite. The suite drives the
-**real UI** against the **real backend** on macOS and Windows. It runs **on request** only, not in
-the release PR CI (D3). When it runs before a release, a failed scenario blocks that tag.
+**real UI** against the **real backend** on macOS and Windows. The fixture plan-review
+scenario runs locally against the release commit before tagging (D3). A failure blocks the tag.
 
 Out of scope:
 
@@ -163,7 +163,7 @@ order and reuses state where the flow does (S3 → S4 → S5 → S6).
 | S1 | Create a workspace | New workspace → name → choose repository folder → coordinator → save | Workspace is listed and opens; the settings file exists; the stepper is on step 1 |
 | S1b | Open an existing workspace | Start the harness with a prepared workspace → switch workspaces from the menu | Settings, agents and goal history load unchanged |
 | S2 | Workspace and agent setup | Add, edit, reorder and delete agent cards (fixture CLIs); profile dialog; role assignment; MCP preview and apply; import settings; read-only completed-Goal guard | Profiles persist after reload; roles are validated; MCP JSON is saved |
-| S3 | Goal 1: plan | Enter goal → optimize goal → prepare plan → plan review: read plan, edit, regenerate, auto-merge toggle | Planning job progress is shown; the plan has the fixture tasks; edits persist |
+| S3 | Goal 1: plan | Enter goal → optimize goal → prepare plan → plan review: read plan, edit, regenerate, auto-merge toggle | Planning job progress is shown; the plan has the fixture tasks; the heading shows the task ID; the expanded task retains its title, prompt and check command; a conflict-free plan has no summary strip; edits persist |
 | S4 | Goal 1: orchestrate | Approve and run → Room: task rows, activity log, tool request (allow and deny), feedback, reassign, model and effort, stop and resume, schedule, quota wait and resume | Task states advance in the UI and in `/state`; the decision rows show the tool input (#1310) |
 | S5 | Goal 1: verify, review and merge | Integration verification card → a failed check → recovery → review diff and evidence → revise or deny → approve → merge → result popup | Merge commit on the branch; Goal completed; read-only view (#997); status pill says Completed (#1248) |
 | S6 | Goal 2 on the same workspace | New Goal → multi-phase plan → phase automation → completion | Goal 1 history stays read-only and viewable; Goal 2 completes; the Goal list shows both |
@@ -224,10 +224,11 @@ the harness, so the runner runs `cargo build --features e2e` first (a no-op when
 
 When it runs:
 
-- Only on request (D3). The release PR CI keeps its current checks and does not run this suite.
-- When asked before a release, Claude runs the fixture suite locally, and the live lane and the
-  native-shell check if requested. A failure blocks that tag until it is fixed and the run resumes
-  from the failed step.
+- Before tagging, run `node tests/e2e/run.cjs --fresh --to goal1-plan --name release-plan` from
+  the release commit, and record that commit and the result in the release PR. Use the fixture
+  agents so the run requires no subscription or API key. A failure blocks the tag.
+- Run the full fixture suite, live lane and native-shell check on request. Release PR CI keeps
+  its existing checks.
 
 Target time: about 15 minutes per OS for the fixture suite. The P1 steps take under a minute on macOS.
 
@@ -279,7 +280,7 @@ Answered by the user on 2026-12-16 (D1–D4) and 2026-12-17 (D5–D9).
 | --- | --- | --- |
 | D1 | Where the harness lives | In the repository, behind the Cargo feature `e2e`; release builds do not include it. |
 | D2 | Live lane usage | Use as little quota as possible; run mainly with opencode free models. Paid CLIs only when asked. |
-| D3 | When it runs | Not in the release PR CI. It runs only when someone asks for it. |
+| D3 | When it runs | Run the fixture plan-review scenario locally before tagging (#1399). Run the full fixture suite, live lane and native-shell check on request. |
 | D4 | Reference flow and restarts | The normal flow is the reference. Script shortcuts start from a chosen step (section 4), so a run stopped for a fix resumes at that point. |
 | D5 | `discard_update_job` setup | A step may write the leftover start-job record a crash leaves, as the S9 crash step prepares its state. |
 | D6 | `next_phase` | A UI path first, else the step writes `phase-chain.stop` (the marker the Room's Stop writes). No UI path keeps it until Phase 1 is merged, so the step writes it. |

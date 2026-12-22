@@ -51,6 +51,34 @@ async function plan(p, files = ['one.txt', 'two.txt', 'three.txt'], checkRoleInf
   for (const file of files) if (!tasks.includes(file)) throw Error(`plan lacks ${file}: ${tasks}`);
 }
 
+// The fixture has disjoint paths and a known prompt and check command in its first task.
+async function inspectPlanReview(page) {
+  const row = '#start-tasks .startup-task:first-child';
+  await page.run(`const summary = q('start-plan-summary');
+    if (summary.querySelector('.plan-detail')) throw Error('the plan review repeats task details below the rows');
+    if (visible(summary) || summary.getBoundingClientRect().height !== 0) throw Error('a conflict-free plan reserves space for a warning');
+    const title = document.querySelector(arg + ' .task-oneline');
+    const heading = q('start-goal-info').querySelector('.goal-info-content');
+    const check = document.querySelector(arg + ' .task-check');
+    if (text(title) !== 'one.txt' || text(heading).includes('one.txt') || !text(heading).includes('task-0')) {
+      throw Error('the task title belongs to the row and the task ID belongs to the goal header');
+    }
+    if (!check?.title.includes('git diff --check')) throw Error('the collapsed row lost the check command');
+  `, row);
+  await page.clickSelector(row + ' > summary', 'Open the first planned task');
+  await page.run(`const task = document.querySelector(arg);
+    const prompt = task.querySelector('[data-key="prompt"]');
+    const command = task.querySelector('[data-key="test_command"]');
+    if (!task.open || text(task.querySelector('.task-oneline')) !== 'one.txt' || !visible(prompt) || prompt.value !== 'one.txt') {
+      throw Error('opening the task must retain its title and show its editable prompt');
+    }
+    if (!visible(command) || JSON.stringify(JSON.parse(command.value)) !== JSON.stringify(['git', 'diff', '--check'])) {
+      throw Error('the task editor lost the original verification command');
+    }
+  `, row);
+  await page.clickSelector(row + ' > summary', 'Close the first planned task');
+}
+
 async function run(p, context) {
   if (!await p.run(`return visible(q('start-run'));`)) await p.click('start-tab-review', 'step 3 tab');
   const before = context && (await context.state()).run_state;
@@ -151,7 +179,13 @@ const steps = [
   {
     name: 'goal1-plan',
     title: 'S1: keep the role defaults and let the coordinator draft the plan',
-    async run(context) { await dismissAbout(context.page); await plan(context.page, context.live ? ['one.txt'] : undefined, true); return 'plan ready'; },
+    async run(context) {
+      await dismissAbout(context.page);
+      await plan(context.page, context.live ? ['one.txt'] : undefined, true);
+      if (context.live) return 'live plan ready';
+      await inspectPlanReview(context.page);
+      return 'plan ready; task title, expanded editor and conflict-free layout checked';
+    },
   },
   {
     name: 'goal1-run',
