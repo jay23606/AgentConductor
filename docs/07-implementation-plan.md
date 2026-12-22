@@ -3956,6 +3956,15 @@ Trace: R-210 / UC-202 / DD-222.
 
 Trace: R-210 / UC-202 / DD-222.
 
+### #1386 and #1387 Activity tool notices and progress
+
+Trace: UC-94 / QAS-100 / DD-112.
+
+- [x] Plan: reproduce duplicate multiline tool input and empty progress rows in the browser.
+- [x] Task: link the notice to the exact request card and group progress by tool invocation without changing the raw log.
+- [ ] Verify: browser regressions, full Node UI tests, both themes and widths, and Python checks.
+- [ ] Completed: hand the issue-linked PR to Claude for independent verification.
+
 ### The approval-waiting state follows the design and the rail follows it — GitHub #688, #689
 
 - [x] Plan: when a run reaches *waiting for approval* (or approved/rejected) the task list selects the Integration verification row once, so the card shows what is decided; the card shows the heading with the *Waiting for approval* pill, the integration result line under the title (tests passed/failed), the summary and the changed-file list, and a footer with the note, *Reject*, *Request changes* and *Review changes* (*Approve* once the evidence was opened and the candidate can be approved). The tabs, the direction field and the run banner stay behind it until *Review changes* or *Request changes* opens them; every capability remains reachable.

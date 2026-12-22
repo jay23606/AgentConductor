@@ -103,7 +103,7 @@ function transcript(e) {
     case 'control_request':{const q=raw.request||{},hook=q.subtype==='hook_callback',name=hook?q.input?.tool_name:q.tool_name,input=hook?q.input?.tool_input:q.input;if(name){add(acMessage("room.tool_request"),toolLine(name,input),'tool');out.at(-1).detail=toolInput(input);}break;}
     case 'tool_use':{const st=raw.part?.state||{};add(acMessage("room.tool"),toolLine(raw.part?.tool||'tool',st.input),'tool');if(st.output)add(acMessage("room.result"),clipLines(st.output),'result');break;}
     case 'retry':add(acMessage('room.provider_retry',{value1:raw.attempt??'?'}),acMessage('room.provider_retry_detail',{value1:raw.error?.message||acMessage('room.error'),value2:raw.nextRetryAt?new Date(raw.nextRetryAt).toLocaleTimeString():'—'})+(providerUnreachable(raw.error)?'\n'+acMessage('room.provider_unreachable'):''),'warning');break;
-    case 'step_start':case 'step_finish':case 'turn.started':case 'rate_limit_event':break;
+    case 'step_start':case 'step_finish':case 'turn.started':case 'rate_limit_event':case 'tool_progress':break;
     default:{const text=raw.payload?.summary??raw.summary??raw.text??raw.message;add(statusLabel(raw.type||e.kind),typeof text==='string'?text:'',e.kind==='error'?'error':'muted');}
   }
   return out;
@@ -188,7 +188,7 @@ function renderTask(data) {
     const timeline = [activityRow('assignment',t.started_ms,event(acMessage("room.assigned_task"),p.prompt,'plan',undefined,true))];
     if(t.feedback)timeline.push(activityRow('feedback:'+t.feedback,data.feedback_at,event(acMessage("room.you_latest_review"),t.feedback,'',undefined,true)));
     const provider = 'provider:'+t.attempt+':';
-    for (const x of collapseThinking(data.events)) {
+    for (const x of collapseThinking(data.events.filter(e => e.payload?.type !== 'tool_progress'))) {
       if (x.thinking) {
         const {count,last,at} = x.thinking;
         timeline.push(activityRow(provider+last+':thinking',at,event(acMessage("room.thinking_updates",{value1:count}),acMessage("room.thinking_quiet"),'muted')));
@@ -196,6 +196,11 @@ function renderTask(data) {
         const e = x.event;
         transcript(e).forEach((entry,i) => timeline.push(activityRow(provider+e.seq+':'+i,e.at,event(entry.label,entry.text,entry.cls,undefined,entry.markdown,entry.detail))));
       }
+    }
+    if (t.status === 'running') for (const progress of activeToolProgress(data.events)) {
+      const name = progress.name || acMessage('room.tool');
+      const body = progress.elapsed == null ? name : acMessage('room.tool_progress_elapsed', {value1:name,value2:progress.elapsed});
+      timeline.push(activityRow(provider+'tool-progress:'+progress.id,progress.at,event(acMessage('room.tool_progress'),body,'muted tool-progress')));
     }
     for (const d of data.decisions||[])timeline.push(activityRow('tool:'+(d.seq??d.decided_ms),d.at||d.decided_ms,decisionEntry(d),true));
     for (const d of data.coordinator_decisions||[])if(d.kind!=='tool')timeline.push(activityRow('audit:'+d.seq,d.at,judgmentEntry(d),true));
@@ -209,9 +214,10 @@ function renderTask(data) {
   globalThis.acGoalReadOnly?.room(snapshot);
 }
 function renderTools() {
+  const focused=document.activeElement?.dataset?.requestId;
   const requests=snapshot.tool_requests||[];const pending=requests.filter(r=>['pending','approved'].includes(r.status));AC_I18N.bind($('tool-count'),()=>(pending.length));$('tool-count').classList.toggle('alert',pending.length>0);AC_I18N.bind($('request-count'),()=>(pending.length));
   AC_I18N.replace($('tool-requests'),...(requests.length?requests.map(r=>{
-    const el=node('article',undefined,'tool-request');el.append(node('strong',`${r.request.tool} · ${pretty(r.status)}`),node('p',r.context.task,'small muted'),toolView(r.request),node('code',r.id,'sha'));
+    const el=node('article',undefined,'tool-request');el.dataset.requestId=r.id;el.tabIndex=-1;el.append(node('strong',`${r.request.tool} · ${pretty(r.status)}`),node('p',r.context.task,'small muted'),toolView(r.request),node('code',r.id,'sha'));
     const actions=node('div',undefined,'tool-actions');for(const [kind,label] of [['tool_approve',acMessage("room.review_allow")],['tool_reject',acMessage("room.deny")],['tool_refresh',acMessage("room.refresh")]]) {
       // A running worker can be paused on a pending request; deciding it is the only live action. GitHub #1331:
       // toolBusy spans the confirmation and the send, so the automatic quota refresh cannot take the job slot between.
@@ -220,6 +226,7 @@ function renderTools() {
       button.onclick=async()=>{if(toolBusy)return;toolBusy=true;try{const revision=snapshot.revision;const ok=await decision(label+acMessage("room.tool_request_suffix"),kind==='tool_approve'?acMessage("room.authorize_the_exact_current_input_once_for_300"):kind==='tool_refresh'?acMessage("room.revoke_the_old_request_and_create_a_fresh"):acMessage("room.deny_this_exact_request_rework_or_reassignment_is"),JSON.stringify(r,null,2),false,label);if(ok)await act({kind,sha:r.id},revision);}finally{toolBusy=false;}};actions.append(button);
     }el.append(actions);return el;
   }):[node('span',()=>(acMessage("room.no_recorded_requests")),'small muted')]));
+  if(focused)[...$('tool-requests').children].find(el=>el.dataset.requestId===focused)?.focus({preventScroll:true});
   syncToolDialog();
 }
 // Tool requests in plain terms: what the agent wants to do and the inputs that matter.

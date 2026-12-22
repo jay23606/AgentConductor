@@ -114,8 +114,40 @@ function reviewSummary(r){const box=document.getElementById('review-summary'),ca
 // GitHub #599: the task card names why a task is stopped, like the mock's warn/err block (tool request wait, permission denied).
 // GitHub #731: the notice names what the request reaches, as in the mock (the exact input stays in the inspector's tool requests).
 function toolAccess(tool,cmd){if(/^(Write|Edit|MultiEdit|NotebookEdit)$/.test(tool))return 'room.access_file_write';if(/\b(npm|pnpm|yarn|pip3?|cargo|brew|gem|go)\s+(install|add|get|i)\b|\bcurl\b|\bwget\b|\bgit\s+(clone|fetch|pull|push)\b|\bWebFetch\b|\bWebSearch\b/.test(tool+' '+cmd))return 'room.access_network';return '';}
-function renderNotice(t,agent){const box=document.getElementById('task-notice'),r=snapshot.report,asked=(snapshot.tool_requests||[]).find(q=>q.status==='pending'&&q.context.task===t?.id),denied=t?.status==='permission_denied',blocked=!asked&&!denied&&r.state==='blocked'&&r.latest_review?.verdict==='blocked'&&!(r.latest_review.revisions||[]).length,el=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)AC_I18N.label(e,label);return e;};box.hidden=!asked&&!denied&&!blocked;if(box.hidden)return;box.className='task-notice '+(asked?'warn':'err');const detail=el('div','task-notice-detail');if(blocked){const retry=el('button','small-button',()=>acMessage('room.notice_retry')),reassign=el('button','small-button',()=>acMessage('room.notice_reassign'));retry.onclick=()=>act({kind:'resume'});reassign.onclick=()=>{inspectorState.open=true;paintInspector();const s=document.getElementById('agent-select');(window.acChoices&&acChoices.buttonFor(s)||s).focus();};detail.append(el('span','',r.latest_review.summary||''),el('div','task-notice-actions',undefined));detail.lastChild.append(retry,reassign);box.replaceChildren(el('b','',()=>acMessage('room.notice_review_blocked')),detail);return;}if(asked){const cmd=toolSummary(asked.request.tool,asked.request.input).fields.find(f=>f.code)?.value||asked.request.tool,access=toolAccess(asked.request.tool,cmd);detail.append(el('code','',cmd),el('span','',()=>(access?' · '+acMessage(access):'')+' · '+acMessage("room.notice_tool_wait")));box.replaceChildren(el('b','',()=>acMessage("room.notice_tool_request",{value1:agentName(agent)})),detail);return;}const waiting=r.plan.tasks.filter(x=>(x.depends_on||[]).includes(t.id)).length;detail.append(el('span','',()=>[t.error,waiting?acMessage("room.notice_waiting_tasks",{value1:waiting}):''].filter(Boolean).join(' · ')));
+function renderNotice(t,agent){const box=document.getElementById('task-notice'),r=snapshot.report,asked=(snapshot.tool_requests||[]).find(q=>q.status==='pending'&&q.context.task===t?.id),denied=t?.status==='permission_denied',blocked=!asked&&!denied&&r.state==='blocked'&&r.latest_review?.verdict==='blocked'&&!(r.latest_review.revisions||[]).length,el=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)AC_I18N.label(e,label);return e;};box.hidden=!asked&&!denied&&!blocked;if(box.hidden)return;box.className='task-notice '+(asked?'warn':'err');const detail=el('div','task-notice-detail');if(blocked){const retry=el('button','small-button',()=>acMessage('room.notice_retry')),reassign=el('button','small-button',()=>acMessage('room.notice_reassign'));retry.onclick=()=>act({kind:'resume'});reassign.onclick=()=>{inspectorState.open=true;paintInspector();const s=document.getElementById('agent-select');(window.acChoices&&acChoices.buttonFor(s)||s).focus();};detail.append(el('span','',r.latest_review.summary||''),el('div','task-notice-actions',undefined));detail.lastChild.append(retry,reassign);box.replaceChildren(el('b','',()=>acMessage('room.notice_review_blocked')),detail);return;}if(asked){const access=toolAccess(asked.request.tool,asked.request.input?.command||'');const open=el('button','small-button',()=>acMessage('room.notice_tool_open_details'));open.type='button';open.onclick=()=>openToolRequest(asked.id);detail.append(el('span','',()=>[access?acMessage(access):'',acMessage('room.notice_tool_review_in_details')].filter(Boolean).join(' · ')),el('div','task-notice-actions'));detail.lastChild.append(open);box.replaceChildren(el('b','',()=>acMessage("room.notice_tool_request",{value1:agentName(agent)})),detail);return;}const waiting=r.plan.tasks.filter(x=>(x.depends_on||[]).includes(t.id)).length;detail.append(el('span','',()=>[t.error,waiting?acMessage("room.notice_waiting_tasks",{value1:waiting}):''].filter(Boolean).join(' · ')));
   /* GitHub #1230: the CLI refused full access for the agent itself; switching to native_callback stays the operator's choice (DD-131). */
   const refused=/Claude permission policy: /.test(t.error||'')&&/requested full_access|permission_mode_mismatch/.test(t.error||'');
   if(refused&&agent?.parser==='claude'&&agent.permission_mode==='full_access'){const sw=el('button','small-button',()=>acMessage('room.notice_native_callback'));sw.dataset.actionIcon='sliders';sw.onclick=async()=>{if(!await decision(acMessage('room.native_callback_title',{value1:agentName(agent)}),acMessage('room.native_callback_description')))return;await act({kind:'native_callback',agent:agent.id});};detail.append(el('div','task-notice-actions',undefined));detail.lastChild.append(sw);}
   box.replaceChildren(el('b','',()=>acMessage(refused?"room.notice_permission_refused":"room.notice_denied")),detail);}
+
+function openToolRequest(id) {
+  const card = [...$('tool-requests').children].find(el => el.dataset.requestId === id);
+  if (!card) return;
+  inspectorState.open = true;
+  paintInspector();
+  card.scrollIntoView({block:'nearest'});
+  card.focus({preventScroll:true});
+}
+
+// Keep the first timestamp and stable identity while updating the elapsed time.
+function activeToolProgress(events) {
+  const active = new Map();
+  for (const entry of events) {
+    const raw = entry.payload;
+    if (raw?.type === 'result') active.clear();
+    if (raw?.type === 'user') {
+      for (const part of raw.message?.content || []) {
+        if (part.type === 'tool_result' && part.tool_use_id) active.delete('id:'+part.tool_use_id);
+      }
+    }
+    if (raw?.type !== 'tool_progress') continue;
+    const name = typeof raw.tool_name === 'string' ? raw.tool_name.trim() : '';
+    const elapsed = Number.isFinite(raw.elapsed_time_seconds) && raw.elapsed_time_seconds >= 0
+      ? raw.elapsed_time_seconds : null;
+    if (!name && elapsed === null) continue;
+    const id = raw.tool_use_id ? 'id:'+raw.tool_use_id : 'name:'+JSON.stringify([raw.parent_tool_use_id || '',name]);
+    const previous = active.get(id);
+    active.set(id, {id,at:previous?.at ?? entry.at,name:name || previous?.name,elapsed:elapsed ?? previous?.elapsed});
+  }
+  return [...active.values()];
+}
