@@ -231,6 +231,15 @@ When it runs:
 
 Target time: about 15 minutes per OS for the fixture suite. The P1 steps take under a minute on macOS.
 
+### Screen layout checks (#1398)
+
+Every walkthrough step checks page width and the visible primary actions. In the fixture
+lane, `goal1-plan` also saves a temporary 30-line prompt, long owned path and multiline
+`node -e` command through the plan editor. It checks the real plan at 840 and 1440 px in
+English and Korean, then restores the original plan before running any agents. The open
+editor and its optional Markdown preview intentionally show the full prompt. The duplication
+check counts rendered header, summary and row content. Truncated row text keeps its tooltip.
+
 ## 8. Reporting
 
 Each run writes `target/e2e-report/<version>-<os>/`:
