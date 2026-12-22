@@ -53,9 +53,10 @@ const {findChrome, launch} = require('./design_parity/cdp.cjs');
             document.dispatchEvent(new Event('visibilitychange'));
             await until(()=>q('phase-handoff').dataset.state==='review','Review banner');
             const review=snap();
-            const before=SIM.log.filter(e=>e.kind==='evidence').length;
             q('phase-handoff-action').click();
-            await until(()=>SIM.log.filter(e=>e.kind==='evidence').length>before,'Review action');
+            await until(()=>q('start-tab-merge').getAttribute('aria-selected')==='true'
+              && !q('review-view').hidden && q('review-caption').textContent.includes('verified')
+              && !q('approve').disabled,'Review action opens enabled approval with the captured evidence');
             return {running,failed,quota,review};
           })()`);
           const {running,failed,quota,review}=results;
