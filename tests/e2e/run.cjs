@@ -11,6 +11,7 @@ const harness = require('./lib/harness.cjs');
 const checkpoints = require('./lib/checkpoint.cjs');
 const reports = require('./lib/report.cjs');
 const {page} = require('./lib/page.cjs');
+const {checkScreen, verifyPlanLayout} = require('./lib/screen_layout.cjs');
 const {steps} = require('./steps.cjs');
 
 // D2: the live lane uses OpenCode with a free model unless another model is named.
@@ -98,9 +99,12 @@ async function main() {
       await open();
       await report.step(prerequisite ? `${step.name} (prerequisite)` : step.name, async () => {
         const note = await step.run(context);
+        await checkScreen(context.page);
+        const checkPlanLayout = !o.live && step.name === 'goal1-plan';
+        if (checkPlanLayout) await verifyPlanLayout(context.page, (w, h) => browser.viewport(w, h));
         const errors = await context.page.errors();
         if (errors.length) throw Error(`page errors: ${errors.join(' | ')}`);
-        return note;
+        return checkPlanLayout ? note + '; long plan layout checked at 840/1440 px in en/ko' : note;
       }, () => browser.shot());
       await close();
       kinds[step.name] = sentKinds(store.work).slice(seen);
