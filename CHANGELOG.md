@@ -4,6 +4,10 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.3.3.1
+
+- Plan review keeps the first line of the prompt as each task title and the full prompt in its editor. A path warning appears below the task list when owned paths overlap (#1396).
+
 ## v0.3.3.0
 
 - Review a finished candidate from the messenger: listed review approvers can reply `merge`, `changes` or `reject` with the code in the notice. It is off by default, separate from tool request approvers, and works while the app is open (#1385).
