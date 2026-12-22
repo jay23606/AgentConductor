@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+pub(crate) mod dependencies;
 mod fallback_rule;
 mod profile;
 pub use fallback_rule::FallbackRule;

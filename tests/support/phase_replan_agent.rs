@@ -5,5 +5,8 @@ fn main(){
  assert!(prompt.contains("completed_phases")&&prompt.contains("diff")&&prompt.contains("tests")&&prompt.contains("final_reports"));
  if let Ok(marker)=std::env::var("AC_REPLAN_MARKER"){std::fs::write(marker,"called").unwrap();}
  if std::env::var("AC_REPLAN_WAIT").is_ok(){std::thread::sleep(std::time::Duration::from_secs(30));}
- println!("{}",std::fs::read_to_string(std::env::var(if prompt.contains("Re-plan ONLY Phase p3 "){"AC_REPLAN_REPLY_NEXT"}else{"AC_REPLAN_REPLY"}).unwrap()).unwrap());
+ let reply=std::path::PathBuf::from(std::env::var(if prompt.contains("Re-plan ONLY Phase p3 "){"AC_REPLAN_REPLY_NEXT"}else{"AC_REPLAN_REPLY"}).unwrap());
+ let invalid=reply.with_extension("invalid.json");
+ let reply=if invalid.exists()&&!prompt.contains("The previous plan failed validation:"){invalid}else{reply};
+ println!("{}",std::fs::read_to_string(reply).unwrap());
 }

@@ -170,6 +170,8 @@ Setting a second goal adds a second slug with its own tree; slugs are unique, lo
 
 A phase cannot be approved for execution while the previous phase is not completed; each phase is executed as its own run and its tasks reach `completed/` only after the candidate is merged. Trace: UC-45.
 
+For #1389, a later-phase link, unknown ID, or cycle prompts one correction with the task and allowed IDs. If the correction is invalid, no plan is published. An earlier-phase link is already satisfied and does not trigger a retry.
+
 ### QAS-48 Progress equals the tree
 
 Progress reported in the window and in the export is computed from file locations; moving a task file by hand changes the reported stage or, if impossible (for example a completed task in an incomplete phase), produces a mismatch report; no operation leaves a task in two stage folders. Trace: UC-46.

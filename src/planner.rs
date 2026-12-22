@@ -1,8 +1,9 @@
+mod checked;
 mod prompt;
 mod runner;
 pub mod schema;
 use crate::{
-    plan::{AgentProfile, Plan, Task, WorkspaceMode},
+    plan::{AgentProfile, Plan, WorkspaceMode},
     roles::RoleRules,
 };
 pub use prompt::{PromptInput, plan_prompt};
@@ -156,63 +157,55 @@ pub async fn generate_from(
         dir: &dir,
         contract: &contract,
     };
-    let (mut selected, process) = invocation
-        .call(&mut coordinators, &prompt, "process")
-        .await?;
-    if git.head()? != base
-        || git.clean().is_err()
-        || git.command(&[
-            "status",
-            "--porcelain",
-            "--ignored",
-            "--untracked-files=all",
-        ])? != ignored
-    {
-        return Err("coordinator violated read-only repository contract".into());
-    }
-    let mut output = process.stdout.clone();
-    let tasks = match inputs.phases_root {
-        Some(root) => match phased(&selected.profile, &output, goal, profiles, roles, root) {
-            Ok(tasks) => tasks,
-            Err(error)
-                if error.contains("unsafe or overlapping scope")
-                    || error.contains(crate::plan::EMPTY_PATHS)
-                    || error.contains(crate::plan::VACUOUS_CHECK) =>
-            {
-                let retry = format!(
-                    "{prompt}\n\nThe previous plan failed validation: {error}. Return a corrected complete plan. Keep each task's intent but give every task, a verification task too, at least one literal repo-relative file or directory path, unique and disjoint within its phase. Do not use category labels such as `score:` as paths. Every test_command must fail when the task's deliverable is missing."
+    let phased = inputs.phases_root.is_some();
+    let mut next_prompt = prompt;
+    let mut retried = false;
+    let (selected, output, accepted) = loop {
+        let (selected, process) = invocation
+            .call(
+                &mut coordinators,
+                &next_prompt,
+                if retried { "process-retry" } else { "process" },
+            )
+            .await?;
+        if git.head()? != base
+            || git.clean().is_err()
+            || git.command(&[
+                "status",
+                "--porcelain",
+                "--ignored",
+                "--untracked-files=all",
+            ])? != ignored
+        {
+            return Err("coordinator violated read-only repository contract".into());
+        }
+        match checked::read(
+            &selected.profile,
+            &process.stdout,
+            goal,
+            profiles,
+            roles,
+            phased,
+        ) {
+            Ok(accepted) => break (selected, process.stdout, accepted),
+            Err(error) => {
+                let Some(correction) = (!retried).then(|| error.correction(phased)).flatten()
+                else {
+                    return Err(error.message());
+                };
+                next_prompt += &format!(
+                    "\n\nThe previous plan failed validation: {}. {correction}",
+                    error.message()
                 );
-                fs::write(&task_file, &retry).map_err(|e| e.to_string())?;
-                let (retry_profile, retried) = invocation
-                    .call(&mut coordinators, &retry, "process-retry")
-                    .await?;
-                selected = retry_profile;
-                output = retried.stdout;
-                phased(&selected.profile, &output, goal, profiles, roles, root)?
+                fs::write(&task_file, &next_prompt).map_err(|e| e.to_string())?;
+                retried = true;
             }
-            Err(error) => return Err(error),
-        },
-        None => {
-            let document = crate::coordinator::read_profile_document(
-                &selected.profile,
-                &process.stdout,
-                "tasks",
-            )?;
-            serde_json::from_value(document.get("tasks").cloned().ok_or("missing tasks")?)
-                .map_err(|e| e.to_string())?
         }
     };
-    let plan = Plan {
-        goal: goal.into(),
-        workspace_mode: WorkspaceMode::Shared,
-        agents: profiles.to_vec(),
-        tasks,
-    };
-    let mut plan = plan;
-    crate::plan::trim_directory_slashes(&mut plan.tasks);
-    crate::roles::apply(roles, &mut plan.tasks)?;
-    plan.validate()?;
-    crate::plan::reject_vacuous_checks(&plan.tasks)?;
+    if let (Some(root), Some((analysis, phases))) = (inputs.phases_root, accepted.phased) {
+        crate::phases::write(root, &analysis, &phases)?;
+    }
+    let plan = accepted.plan;
     fs::write(
         dir.join("plan.json"),
         serde_json::to_vec_pretty(&plan).map_err(|e| e.to_string())?,
@@ -235,57 +228,4 @@ pub async fn generate_from(
         .map_err(|e| e.to_string())?;
     }
     Ok(plan)
-}
-
-/// DD-62: validates every phase like a plan, records the tree and returns phase one's tasks.
-fn phased(
-    profile: &AgentProfile,
-    stdout: &Path,
-    goal: &str,
-    profiles: &[AgentProfile],
-    roles: &RoleRules,
-    root: &Path,
-) -> Result<Vec<Task>, String> {
-    // A coordinator that ignores the phase format still yields one reviewable phase.
-    let (analysis, mut phases) =
-        match crate::coordinator::read_profile_document(profile, stdout, "phases") {
-            Ok(document) => (
-                document["analysis"]
-                    .as_str()
-                    .unwrap_or("No analysis was returned by the coordinator.")
-                    .to_string(),
-                serde_json::from_value::<Vec<crate::phases::PhaseSpec>>(document["phases"].clone())
-                    .map_err(|e| format!("invalid phases: {e}"))?,
-            ),
-            Err(_) => {
-                let document = crate::coordinator::read_profile_document(profile, stdout, "tasks")?;
-                let tasks =
-                    serde_json::from_value(document["tasks"].clone()).map_err(|e| e.to_string())?;
-                let note =
-                    "No analysis was returned by the coordinator; its tasks form a single phase.";
-                let single = crate::phases::PhaseSpec {
-                    id: "01-plan".into(),
-                    name: "plan".into(),
-                    tasks,
-                };
-                (note.to_string(), vec![single])
-            }
-        };
-    crate::phases::drop_satisfied_dependencies(&mut phases);
-    for phase in &mut phases {
-        crate::plan::trim_directory_slashes(&mut phase.tasks);
-        crate::roles::apply(roles, &mut phase.tasks)?;
-        let check = Plan {
-            goal: goal.into(),
-            workspace_mode: WorkspaceMode::Shared,
-            agents: profiles.to_vec(),
-            tasks: phase.tasks.clone(),
-        };
-        check
-            .validate()
-            .and_then(|()| crate::plan::reject_vacuous_checks(&phase.tasks))
-            .map_err(|e| format!("phase {}: {e}", phase.id))?;
-    }
-    crate::phases::write(root, &analysis, &phases)?;
-    Ok(phases.first().map(|p| p.tasks.clone()).unwrap_or_default())
 }
