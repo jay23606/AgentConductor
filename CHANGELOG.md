@@ -7,6 +7,7 @@ the GitHub Release notes for its tag.
 ## v0.3.3.1
 
 - Plan review keeps the first line of the prompt as each task title and the full prompt in its editor. A path warning appears below the task list when owned paths overlap (#1396).
+- MCP JSON import waits until a pending workspace save finishes (#1411).
 
 - At narrow widths, the active step keeps its full label and the other steps show their number or check mark (#1401).
 - Approved and completed goals no longer show the instructions for enabling approval (#1402).

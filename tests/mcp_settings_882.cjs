@@ -7,7 +7,14 @@ const preset=`SIM.home.config.mcp={atlas:{type:'remote',url:'https://mcp.example
 for(const width of [840,1280])for(const theme of ['light','dark']){
  await b.viewport(width,900);await b.goto(pathToFileURL(file).href);await b.eval(`sessionStorage.setItem('SIM_PRESET',${JSON.stringify(preset)})`);await b.goto(pathToFileURL(file).href);
  const checks=await b.eval(`(async()=>{document.documentElement.dataset.theme='${theme}';const q=id=>document.getElementById('start-'+id),out=[],check=(n,ok)=>{if(!ok)throw Error(n);out.push(n);};const until=async f=>{const end=Date.now()+10000;while(!f()){if(Date.now()>end)throw Error('UI did not settle '+JSON.stringify({actions:SIM.log.map(x=>x.kind),job:SIM.home.job,error:q('mcp-edit-error')?.textContent,listHidden:q('mcp-list-view')?.hidden,editHidden:q('mcp-edit-view')?.hidden,valid:q('mcp-form')?.checkValidity()}));await new Promise(r=>setTimeout(r,30));}};
- await until(()=>!q('settings-button').disabled);q('settings-button').click();q('mcp-settings').click();await until(()=>q('mcp-dialog').open&&q('mcp-servers').textContent.includes('atlas'));
+ await until(()=>q('repository').value&&!q('save').disabled);
+ SIM.hang.save=true;q('save').click();await until(()=>SIM.waiters.save?.length);
+ q('settings-button').click();q('mcp-settings').click();await until(()=>q('mcp-dialog').open&&q('mcp-servers').textContent.includes('atlas'));
+ check('#1411: import waits for the workspace mutation lock',q('mcp-import').disabled);
+ SIM.hang.save=false;SIM.release('save');await until(()=>!q('mcp-import').disabled);
+ SIM.reply.mcp_save=p=>{Object.assign(SIM.home.config,JSON.parse(p.settings));return{saved:true};};
+ q('mcp-import').click();await until(()=>SIM.log.filter(x=>x.kind==='mcp_save').length===1&&!q('mcp-import').disabled);
+ check('#1411: the next import is sent exactly once',SIM.log.filter(x=>x.kind==='mcp_save').length===1);
  check('no normal binding form or duplicate catalog exists',['mcp-jira','mcp-confluence','mcp-jira-arguments','mcp-confluence-arguments','mcp-bindings-save','mcp-tools'].every(id=>!q(id)));
  const internal=JSON.stringify(SIM.home.config.goal_sources);SIM.reply.mcp_discover=()=>{SIM.home.job={kind:'mcp',state:'completed',id:'catalog'};SIM.home.mcp_result={server:'atlas',tools:[{name:'getIssue',annotations:{readOnlyHint:true}},{name:'updateIssue',annotations:{readOnlyHint:false}}]};return{started:true};};
  q('mcp-servers').querySelectorAll('button')[1].click();await until(()=>q('mcp-servers').querySelector('.mcp-status.ok'));check('discovery count remains visible',q('mcp-servers').querySelector('.mcp-status').textContent.includes('2'));check('tool names are not duplicated below settings',!q('mcp-list-view').textContent.includes('getIssue')&&!q('mcp-list-view').textContent.includes('updateIssue'));
