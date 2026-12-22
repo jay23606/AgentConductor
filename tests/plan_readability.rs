@@ -50,9 +50,23 @@ fn planning_prompt_requires_sectioned_instructions_in_the_goal_language() {
 }
 
 #[test]
-fn instruction_editor_starts_at_six_rows_and_grows_to_thirty() {
+fn instruction_editor_starts_at_six_rows_and_grows_to_twelve() {
     assert!(SCRIPT.contains("key==='prompt'?6:2"));
     let fit = &SCRIPT[SCRIPT.find("function fitRows(").expect("auto-size helper")..];
     let fit = &fit[..fit.find('}').unwrap()];
-    assert!(fit.contains("30") && fit.contains("6"), "{fit}");
+    assert!(fit.contains("12") && fit.contains("6"), "{fit}");
+}
+
+#[test]
+fn plan_review_shows_a_prompt_once() {
+    let output = Command::new("node")
+        .arg("tests/plan_prompt_once_1396.cjs")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

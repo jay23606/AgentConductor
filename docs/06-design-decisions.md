@@ -713,7 +713,9 @@ the language of the goal, with JSON `\n` line breaks. The format is a request to
 coordinator, not a validation rule, so plans from CLIs that ignore it (and hand-written
 plans) remain valid; the editor never rewrites instruction text because the approval
 digest covers it. The instruction textarea starts at six rows and resizes to its line
-count (cap 30) on render and input.
+count (cap 12, then it scrolls) on render and input. The plan review shows a prompt once
+(#1396): its first line on a collapsed row, the full text in the editor of an open row.
+The goal line, the selected-task strip and an open row name the task by id.
 
 ### DD-55 Operator role rules constrain the planner
 

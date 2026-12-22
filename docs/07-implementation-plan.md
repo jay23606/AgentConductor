@@ -5473,3 +5473,12 @@ Trace: R-43 / UC-35 / QAS-217 / DD-234.
 - [x] Task: notice, grammar, decisions, audit and Activity rows, the settings dialog in both languages, the approved mock and the import sanitizer.
 - [x] Verify: real verified runs behind a stand-in Slack cover merge, changes, reject, strangers, used, expired and overtaken codes, changed evidence, Stop and failure replies.
 - [x] Completed: submit the issue-linked change for 0.3.3.0.
+
+### #1396 Show a task prompt once in the plan review
+
+Trace: R-46 / UC-38 / QAS-39 / DD-54.
+
+- [x] Plan: count every place the review step repeats the prompt. The goal line above the steps was a fifth one.
+- [x] Task: name the task by id in the goal line, the strip and an open row; cap the editor at 12 rows.
+- [x] Verify: `tests/plan_prompt_once_1396.cjs` failed before the change and passes for plans and replans in both languages.
+- [ ] Completed: merge the issue-linked change for 0.3.3.1.

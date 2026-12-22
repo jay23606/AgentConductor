@@ -151,7 +151,7 @@ While a coordinator generates the plan, the **Review the plan** area shows that 
 
 ### R-46 Human-readable task instructions
 
-Task instructions and completion conditions are easy to read and edit: the coordinator writes them as short sections on separate lines (goal, inputs, steps, expected output, done-when) with bullet points, in the same language as the operator's goal, and the plan editor shows them in a box at least six lines tall that grows with the content. Source: user request, 2026-10-11.
+Task instructions and completion conditions are easy to read and edit: the coordinator writes them as short sections on separate lines (goal, inputs, steps, expected output, done-when) with bullet points, in the same language as the operator's goal, and the plan editor shows them in a box at least six lines tall that grows with the content up to twelve lines, then scrolls. The plan review shows each prompt once per state: the first line while its row is collapsed, the full text while it is open (#1396). Source: user request, 2026-10-11; #1396.
 
 ### R-47 Agent role rules before planning
 
