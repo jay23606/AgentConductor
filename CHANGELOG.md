@@ -6,7 +6,7 @@ the GitHub Release notes for its tag.
 
 ## v0.3.3.1
 
-- Plan review shows each task prompt once and keeps the full prompt in the expanded editor. The summary below the task list shows only whether owned paths overlap (#1396).
+- Plan review keeps the first line of the prompt as each task title and the full prompt in its editor. A path warning appears below the task list when owned paths overlap (#1396).
 
 ## v0.3.3.0
 

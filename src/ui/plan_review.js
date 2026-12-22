@@ -28,10 +28,8 @@ const acPlanReview = (() => {
         AC_I18N.bind(reason,()=>acMessage(reasons[change.kind],{value1:(change.fields||[]).map(field=>fields[field]?acMessage(fields[field]):field).join(', ')}));
         row.querySelector('summary').append(reason);
         if(change.kind==='removed'){
-          const text=line.querySelector('.plan-title'), firstLine=text.textContent;
           const detail=document.createElement('div');detail.className='task-prompt';
           row.append(window.acMarkdown.set(detail,change.task.prompt));
-          row.addEventListener('toggle',()=>{text.textContent=row.open?change.id:firstLine;});
         }
       }
     },
@@ -41,14 +39,12 @@ const acPlanReview = (() => {
       return lines.some(line => !/^Tasks?:$/i.test(line) && !ids.has(line.replace(/^[-*]\s+/, "")));
     },
     renderPathStatus(box, tasks) {
-      box.hidden = tasks.length === 0;
-      if (box.hidden) { box.replaceChildren(); return; }
       const clashes = conflicts(tasks);
+      box.hidden = clashes.length === 0;
+      if (box.hidden) { box.replaceChildren(); return; }
       const line = document.createElement('p');
       line.className = 'plan-position';
-      AC_I18N.bind(line, () => clashes.length
-        ? acMessage('startup.plan_paths_overlap', { value1: clashes.join(', ') })
-        : acMessage('startup.plan_paths_clear'));
+      AC_I18N.bind(line, () => acMessage('startup.plan_paths_overlap', { value1: clashes.join(', ') }));
       box.replaceChildren(line);
     },
   };

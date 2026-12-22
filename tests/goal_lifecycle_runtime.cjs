@@ -77,7 +77,7 @@ for(const width of [840,960,1280]){browser=await launch(chrome,{width});for(cons
  await until(()=>q('start-plan-phases').querySelector('button'),'retained phase continuation');q('start-plan-phases').querySelector('button').click();await until(()=>SIM.log.some(e=>e.kind==='next_phase')&&!q('start-save').disabled,'next phase');
  q('start-tab-review').click();await until(()=>!q('start-panel-review').hidden&&q('start-goal-info').querySelector('.goal-info-content').textContent.includes('Phase'),'multi-Phase plan step');
  check('plan heading uses the Goal-wide Phase position '+q('start-goal-info').textContent,q('start-goal-info').textContent.includes('Phase 2/2'));
- check('plan summary reports only path status',q('start-plan-summary').textContent.trim()===acMessage('startup.plan_paths_clear'));
+ check('a plan without path conflicts has no summary row',q('start-plan-summary').hidden&&!q('start-plan-summary').children.length);
  check('retained phase continuation launches no new planner',SIM.log.filter(e=>e.kind==='prepare').length===1&&SIM.home.proposal.slug_phase==='02-next');
  // GitHub #812: the Phase completion popup continues into the next Phase's plan; without one it offers the Goal list.
  {const next=await window.acNextPhase.info();check('the popup learns the next Phase',next&&next.id==='02-next'&&next.number===2&&next.total===2);

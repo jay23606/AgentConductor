@@ -713,11 +713,10 @@ the language of the goal, with JSON `\n` line breaks. The format is a request to
 coordinator, not a validation rule, so plans from CLIs that ignore it (and hand-written
 plans) remain valid; the editor never rewrites instruction text because the approval
 digest covers it. The instruction textarea starts at six rows and resizes to its line
-count (cap 12, then it scrolls) on render and input. The plan review shows a prompt once
-(#1396): its first line on a collapsed row, the full text in the editor of an open row.
-The goal line identifies the current phase and task. An open row uses the task ID
-while its editor shows the prompt and check arguments. The summary below the task
-list shows only path overlap status.
+count (cap 12, then it scrolls) on render and input. Plan review keeps the prompt’s first line as the row title whether the row is open or
+closed (#1396). The open editor shows the full prompt and check arguments. The goal
+line identifies the current phase and task. A warning appears below the task list
+only when owned paths overlap.
 
 ### DD-55 Operator role rules constrain the planner
 

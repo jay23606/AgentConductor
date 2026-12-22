@@ -24,5 +24,4 @@
 #plan-card.plan-pending-card>.cardhead{margin-bottom:0;padding-bottom:0;box-shadow:none}
 #plan-card.plan-pending-card #plan-heading{margin:4px 0}
 #plan-card.plan-pending-card .row.plan-pending{padding:6px 10px;background:var(--accent-soft);color:var(--ink);line-height:1.5}
-#plan-card.plan-pending-card .phase,
 .win:has(.plan-pending-card) #rail-tasks-panel :is(.phase-tree,.outline-run-status,.outline-note){display:none}
