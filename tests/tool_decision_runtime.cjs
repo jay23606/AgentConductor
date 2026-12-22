@@ -8,14 +8,19 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),fail=m=>{throw Error(m);};
 (async()=>{try{const b=await launch(chrome,{width:1280,height:900});try{
  await b.goto(pathToFileURL(path.join(dir,'app.html')).href);await wait(1500);
  const until=async(code,name)=>{for(let i=0;i<150;i++){if(await b.eval(code).catch(()=>false))return;await wait(100);}fail('timed out: '+name);};
- const request=id=>`{id:'${id}',status:'pending',created_at:Math.floor(Date.now()/1000),context:{task:'task-1'},request:{tool:'Bash',input:{command:'npm install jsonwebtoken@9'}}}`;
+ const command='npm install jsonwebtoken@9\nprintf done';
+ const request=id=>`{id:'${id}',status:'pending',created_at:Math.floor(Date.now()/1000),context:{task:'task-1'},request:{tool:'Bash',input:{command:${JSON.stringify(command)}}}}`;
  await b.eval(`SIM.home.run_available=true;SIM.home.run_state='running';SIM.room.tool_requests=[${request('tr1')}];`);
  await until("!document.getElementById('start-tab-tasks').disabled",'run steps available');
  await b.eval("document.getElementById('start-tab-tasks').click()");
  await until("!document.getElementById('tool-decision').hidden",'footer shown for the pending request');
  const state=await b.eval("({dialog:!!document.querySelector('dialog[open]'),direction:document.querySelector('#run-screen .composer').hidden,notice:document.getElementById('task-notice').textContent,raw:!!document.querySelector('#tool-requests details'),access:/network access|네트워크 접근/.test(document.getElementById('task-notice').textContent)})");
  if(state.dialog)fail('a modal opened for the tool request');if(!state.direction)fail('the direction field is still shown');
- if(!/npm install jsonwebtoken@9/.test(state.notice))fail('the notice does not show the command: '+state.notice);if(!state.raw)fail('the exact input is not reachable in the inspector tool requests');if(!state.access)fail('the notice does not name the network access');
+ if(state.notice.includes('npm install')||state.notice.includes('printf done'))fail('the notice repeats the full command: '+state.notice);if(!state.raw)fail('the exact input is not reachable in the inspector tool requests');if(!state.access)fail('the notice does not name the network access');
+ for(const collapsed of [true,false]){
+   const detail=await b.eval(`(()=>{const pane=document.querySelector('.workbench'),show=document.querySelector('#task-notice button');if(pane.classList.contains('insp-closed')!==${collapsed})window.acInspector.toggle();show.focus();if(document.activeElement!==show)return false;show.click();const card=document.activeElement;return !pane.classList.contains('insp-closed')&&card.classList.contains('tool-request')&&Array.from(card.querySelectorAll('pre')).some(el=>el.textContent===${JSON.stringify(command)});})()`);
+   if(!detail)fail('the notice did not focus the exact request, collapsed='+collapsed);
+ }
  await b.eval("document.getElementById('tool-decision-allow').click()");
  await until("SIM.log.some(x=>x.kind==='action'&&x.p.action.kind==='tool_approve')",'approve sent');
  const sent=await b.eval("JSON.stringify(SIM.log.filter(x=>x.kind==='action').map(x=>x.p.action))");if(!/"sha":"tr1"/.test(sent))fail('approve did not carry the request id: '+sent);

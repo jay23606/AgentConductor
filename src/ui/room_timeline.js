@@ -193,6 +193,19 @@ function renderActivityTimeline(view, data, reports, buildRows) {
   const bottom = changedView || !visible ? state.scroll === Infinity : log.scrollHeight - log.scrollTop - log.clientHeight < 32;
   const initial = !state.stamp;
   const rows = buildRows().sort((a,b) => (a.at || 0) - (b.at || 0));
+  const previousRows = new Map(state.rows.map(row => [row.id,row.el]));
+  for (const row of rows) {
+    const previous = previousRows.get(row.id);
+    if (!previous) continue;
+    if (row.el.classList.contains('tool-progress') && !changedView) {
+      const body = row.el.querySelector('.event-body');
+      previous.querySelector('.event-body').replaceWith(body);
+      row.el = previous;
+    } else {
+      const oldDetails = previous.querySelectorAll('details');
+      row.el.querySelectorAll('details').forEach((detail,index) => { detail.open = !!oldDetails[index]?.open; });
+    }
+  }
   for (const {id,at,el} of rows) {
     if (el.classList.contains('event') && !state.known.has(id) && (!initial || (activityTime(at) && Date.now()-at<60000))) state.unread.add(id);
   }

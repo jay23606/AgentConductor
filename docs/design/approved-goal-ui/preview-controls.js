@@ -31,7 +31,7 @@ document.querySelectorAll('.main>.card[data-show="b"],.main>.card[data-show="g"]
  <section><h3>담당과 모델</h3><label>에이전트<div class="detail-inline"><select data-detail-agent><option>claude</option><option>codex</option><option>custom-cli</option></select><button class="btn q" data-detail-assign>재배정</button></div></label><p class="detail-guide" data-detail-guide hidden>사용 한도로 기다리는 중입니다. Fallback이 있으면 자동으로 넘어가고, 없거나 넘어가지 않으면 다른 에이전트를 골라 재배정하세요.</p><label>세션 모델<div class="detail-inline"><select><option>에이전트 기본값 · claude-opus-5-5</option><option>claude-sonnet-5-5</option><option>claude-haiku-5-5</option></select><button class="btn q" data-detail-model-save>적용</button></div></label><label>Effort<div class="detail-inline"><select data-detail-effort><option>에이전트 기본값 · high</option><option>low</option><option>medium</option><option>xhigh</option><option>max</option></select><button class="btn q" data-detail-effort-save>적용</button></div></label><p class="detail-muted">해당 에이전트가 제공하는 모델 목록을 사용합니다. 모델이 지원하지 않는 Effort는 낮춰서 실행하고 경고로 알립니다.</p></section>
  <section><h3>가용성과 재개 예약</h3><p data-detail-field="restriction"></p><label>재개 시각 · 로컬 시간<div class="detail-inline"><input type="datetime-local" data-detail-resume required><button class="btn q" data-detail-schedule>예약</button></div></label></section>
  <section><h3>검토 후보</h3><p class="detail-muted">검증을 마친 통합 후보의 diff와 테스트를 확인한 뒤 승인합니다.</p><div class="detail-inline"><button class="btn q" data-detail-review>검토·병합로 이동</button><button class="btn q" disabled>승인</button><button class="btn q" disabled>거절</button></div><p class="detail-muted">현재 작업 단계에서는 머지할 수 없습니다.</p></section>
- <section><h3>도구 요청</h3><p data-detail-field="tools"></p></section>
+ <section><h3>도구 요청</h3><p data-detail-field="tools" tabindex="-1"></p></section>
  <section><h3>계정 사용량 <button class="detail-refresh" data-detail-quota aria-label="상세 사용량 새로고침">↻</button></h3><p data-detail-field="quota"></p><p class="detail-muted">계정이 공유하는 한도이며 잔여 현금이 아닙니다.</p></section>
  <section><h3>세션 지표</h3><dl><dt>보고된 토큰</dt><dd data-detail-field="tokens"></dd><dt>작업 경과</dt><dd data-detail-field="duration"></dd><dt>완료 작업</dt><dd data-detail-field="completion"></dd><dt>비용</dt><dd>보고되지 않음</dd></dl><p class="detail-muted">구독 비용을 토큰 수로 추정하지 않습니다.</p></section><p class="detail-muted" data-detail-notice role="status"></p>`;
  for(const label of ['활동','상세']){const old=[...tabs.children].find(el=>el.textContent===label),button=document.createElement('button');button.type='button';button.textContent=label;button.className=old.className;button.setAttribute('aria-pressed',String(label==='활동'));old.replaceWith(button);button.onclick=()=>{const open=label==='상세';activity.hidden=open;details.hidden=!open;tabs.querySelectorAll('.on').forEach(tab=>tab.classList.remove('on'));button.classList.add('on');tabs.querySelectorAll('button').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));if(open)renderTaskDetails(card);body.scrollTop=0;};}
@@ -49,6 +49,11 @@ function openTaskInspector(){
  if(ready)renderTaskDetails(inspectorDetails);
  setTaskInspector(true);
 }
+document.querySelector('[data-open-tool-request]').onclick=()=>{
+ openTaskInspector();
+ const tool=document.querySelector('#task-inspector-body [data-detail-field="tools"]');
+ tool.scrollIntoView({block:'nearest'});tool.focus({preventScroll:true});
+};
 document.getElementById('right-panel-toggle').onclick=()=>{if(!document.getElementById('task-inspector-panel').hidden)setTaskInspector(false);else openTaskInspector();};
 document.querySelectorAll('.card .ttabs button').forEach(button=>{
  if(button.textContent==='상세')button.remove();
