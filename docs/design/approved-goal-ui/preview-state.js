@@ -113,8 +113,6 @@ function renderOutlineSelection(view){
  document.querySelectorAll('[data-current-position]').forEach(element=>element.textContent=position+' · '+task.title);
  const plan=document.querySelector('section.card[data-show="a"]');
  plan.querySelectorAll('.row').forEach((row,index)=>row.classList.toggle('outline-selected',index===selectedOutlineTask));
- let detail=plan.querySelector('.plan-selected-detail');if(!detail){detail=document.createElement('div');detail.className='plan-selected-detail';plan.querySelector('.phase').after(detail);}
- detail.textContent=task.id+' · '+task.title+' — '+task.instruction+' 소유 경로: '+task.path+' / 의존성: '+task.dependency+' / 검증: '+task.test;
  const card=document.querySelector('section.card[data-show="b"]');
  card.querySelector('h2').textContent=task.title;card.querySelector('.cardhead .sub').textContent=task.agent+' · '+task.id+' · '+task.path;
  document.querySelectorAll('.card[data-show="g"],.card[data-show="h"]').forEach(item=>{item.querySelector('h2').textContent=task.title;item.querySelector('.cardhead .sub').textContent=task.agent+' · '+task.id+' · '+task.path;});

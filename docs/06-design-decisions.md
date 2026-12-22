@@ -715,7 +715,9 @@ plans) remain valid; the editor never rewrites instruction text because the appr
 digest covers it. The instruction textarea starts at six rows and resizes to its line
 count (cap 12, then it scrolls) on render and input. The plan review shows a prompt once
 (#1396): its first line on a collapsed row, the full text in the editor of an open row.
-The goal line, the selected-task strip and an open row name the task by id.
+The goal line identifies the current phase and task. An open row uses the task ID
+while its editor shows the prompt and check arguments. The summary below the task
+list shows only path overlap status.
 
 ### DD-55 Operator role rules constrain the planner
 

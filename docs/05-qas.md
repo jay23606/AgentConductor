@@ -133,7 +133,7 @@ Given **Generate plan**, within one refresh (1 s) the review area shows the coor
 
 ### QAS-39 Readable instructions
 
-Given a goal, the planning prompt requires the five labelled sections on separate lines with `- ` bullets and the goal's language. The instruction editor grows from six to twelve rows, then scrolls. A collapsed card shows the current first line, even after an unsaved edit. The expanded summary uses the task ID and keeps the prompt in the editor. Trace: UC-38.
+Given a goal, the planning prompt requires the five labelled sections on separate lines with `- ` bullets and the goal's language. The instruction editor grows from six to twelve rows, then scrolls. A collapsed card shows the current first line, even after an unsaved edit. The goal heading identifies the phase and task. The summary below the task list shows only path overlap status. The expanded editor retains the prompt and exact check arguments. Trace: UC-38.
 
 ### QAS-40 Plans follow the operator's role rules
 

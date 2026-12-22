@@ -6,7 +6,7 @@ the GitHub Release notes for its tag.
 
 ## v0.3.3.1
 
-- Plan review shows the first line of each folded task and keeps the full prompt in its expanded editor. The selected-task summary uses the task ID, and long instructions scroll within the editor (#1396).
+- Plan review shows each task prompt once and keeps the full prompt in the expanded editor. The summary below the task list shows only whether owned paths overlap (#1396).
 
 ## v0.3.3.0
 
