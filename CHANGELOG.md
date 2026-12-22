@@ -4,6 +4,10 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.3.3.1
+
+- Plan review shows the first line of each folded task and keeps the full prompt in its expanded editor. The selected-task summary uses the task ID, and long instructions scroll within the editor (#1396).
+
 ## v0.3.3.0
 
 - Review a finished candidate from the messenger: listed review approvers can reply `merge`, `changes` or `reject` with the code in the notice. It is off by default, separate from tool request approvers, and works while the app is open (#1385).

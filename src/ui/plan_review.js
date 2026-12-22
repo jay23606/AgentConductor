@@ -31,7 +31,12 @@ const acPlanReview = (() => {
         const reason=document.createElement('span');reason.className='plan-change-reason';
         AC_I18N.bind(reason,()=>acMessage(reasons[change.kind],{value1:(change.fields||[]).map(field=>fields[field]?acMessage(fields[field]):field).join(', ')}));
         row.querySelector('summary').append(reason);
-        if(change.kind==='removed'){const detail=document.createElement('div');detail.className='task-prompt';row.append(window.acMarkdown.set(detail,change.task.prompt));}
+        if(change.kind==='removed'){
+          const text=line.querySelector('.plan-title'), firstLine=text.textContent;
+          const detail=document.createElement('div');detail.className='task-prompt';
+          row.append(window.acMarkdown.set(detail,change.task.prompt));
+          row.addEventListener('toggle',()=>{text.textContent=row.open?change.id:firstLine;});
+        }
       }
     },
     meaningfulBrief(spec) {

@@ -5479,6 +5479,6 @@ Trace: R-43 / UC-35 / QAS-217 / DD-234.
 Trace: R-46 / UC-38 / QAS-39 / DD-54.
 
 - [x] Plan: count every place the review step repeats the prompt. The goal line above the steps was a fifth one.
-- [x] Task: name the task by id in the goal line, the strip and an open row; cap the editor at 12 rows.
-- [x] Verify: `tests/plan_prompt_once_1396.cjs` failed before the change and passes for plans and replans in both languages.
+- [x] Task: name the task by ID in the goal line, the strip and an open row. Cap the editor at 12 rows and keep the current draft's first line when the card is collapsed.
+- [x] Verify: `tests/plan_prompt_once_1396.cjs` caught the repeated heading and passes in eight browser cases across plans, replans, both themes and both widths. The replan also checks removed task history and change tags.
 - [ ] Completed: merge the issue-linked change for 0.3.3.1.
