@@ -5437,3 +5437,12 @@ Trace: UC-112 / QAS-118 / DD-131. Account metadata refresh must leave Room contr
 - [x] Task: reproduce with the one-click checks, then separate quota execution, queue callback resume in the controller, and distinguish stale action refusals.
 - [x] Verify: run controller regression tests and the full macOS E2E without test retries (38/38 on 8f5c4dde; layout fix re-checked on ad2f201e).
 - [x] Completed: independent E2E and merge (PR #1378); shipped in hotfix 0.3.2.1.
+
+### #1381 Keep startup progress clear of the review footer
+
+Trace: R-196 / UC-187 / QAS-194 / DD-208.
+
+- [x] Plan: reproduce clipping at the bottom of the scrollable review card and compare start, plan, and later-phase replan geometry.
+- [x] Task: reserve room for the footer shadow after the execution progress row; ordinary plan and replan rows have enough space already.
+- [x] Verify the fix: run the browser geometry regression in both themes at normal and compact sizes. The original layout failed in the compact window; all 12 cases pass with the fix.
+- [ ] Completed: finish the local release checks and hand the issue-linked PR to Claude for review.
