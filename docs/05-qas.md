@@ -265,6 +265,10 @@ GitHub #1352: Given an unchanged manual list with previously verified IDs, Verif
 
 Given a linked run with one pending request `3FA9C21B…`, a Slack reply `allow 3fa9c21b` from a listed approver applies exactly one approval for that request and posts a confirmation; the same reply seen again, a reply from an unlisted user, a bot message, `allow 00000000`, or a reply after the request is no longer pending changes nothing and is logged; a relay decision with a wrong signature is refused; with no pending request no inbound HTTP request is made. Trace: FR-58 / NFR-30 / QAS-36.
 
+### QAS-217 Messenger reviews decide exactly the announced candidate
+
+Given a candidate waiting for approval and reviews turned on, one notice carries the test counts, changed files, line counts, coordinator summary, a seven-character commit and a code, but no diff, file contents or (unless allowed) goal text. `merge CODE` from a listed review approver approves and merges that candidate once. Nothing is merged when the sender is only a tool approver or unlisted, the code is unknown, used, replaced or 24 hours old, the candidate or its evidence changed, Stop was requested, the review still needs a person, or the text is a sentence such as `don't merge CODE`; a known code gets a short reason. A change request reaches the coordinator as untrusted feedback of at most 2,000 characters and a new code follows. Error replies carry no local path. With no waiting candidate no request is made. Trace: R-43 / UC-35 / FR-58 / NFR-30 / DD-234.
+
 ### QAS-69 Readable automatic slugs
 Status: Amended by QAS-80 (R-84).
 

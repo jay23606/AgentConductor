@@ -16,6 +16,12 @@ pub struct Settings {
     /// DD-81: listed approvers may answer pending tool requests from the messenger.
     #[serde(default)]
     pub decisions: bool,
+    /// DD-234: listed review approvers may merge, request changes or reject from the messenger.
+    #[serde(default)]
+    pub reviews: bool,
+    /// Separate from `approvers`: answering tool requests never grants a merge.
+    #[serde(default)]
+    pub mergers: Vec<String>,
     /// DD-230: listed talkers may chat with the coordinator from the messenger.
     #[serde(default)]
     pub conversation: bool,
@@ -35,6 +41,8 @@ impl Settings {
         self.enabled = false;
         self.decisions = false;
         self.approvers.clear();
+        self.reviews = false;
+        self.mergers.clear();
         // DD-229/230: one sanitizer for every identity field a file could use to redirect authority.
         self.conversation = false;
         self.talkers.clear();
@@ -51,6 +59,8 @@ impl Default for Settings {
             template: None,
             include_goal: false,
             decisions: false,
+            reviews: false,
+            mergers: vec![],
             conversation: false,
             talkers: vec![],
             slack_channel: None,

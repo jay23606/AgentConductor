@@ -45,7 +45,7 @@ pub struct Inbox {
 pub enum Verdict {
     /// Not for the conversation; the reason goes to the log only.
     Ignore(&'static str),
-    /// An `allow|deny CODE` reply: the decision path (DD-81, DD-32) owns it.
+    /// An `allow|deny CODE` or review reply: its own path (DD-81, DD-234) owns it.
     Action,
     /// Accepted; `place` is 1 when nothing is ahead of it.
     Queued { place: usize },
@@ -67,7 +67,9 @@ pub fn accept(settings: &Settings, inbox: &mut Inbox, message: &Incoming, now: u
         return Verdict::Ignore("conversation is off");
     }
     // Exact grammar first; the text never decides who is trusted.
-    if super::inbound::parse(&message.text).is_some() {
+    if super::inbound::parse(&message.text).is_some()
+        || super::review::parse(&message.text).is_some()
+    {
         return Verdict::Action;
     }
     if !settings.talkers.contains(&message.sender) {

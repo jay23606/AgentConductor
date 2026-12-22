@@ -329,7 +329,15 @@ Review archives before sharing; imported capability claims require local confirm
 
 **☰ → Workspace → Messenger…** supports Slack/webhooks and optional allow/deny replies from listed approvers.
 Webhook/bot tokens and relay secrets stay local. Goal text is included only by explicit choice.
-Remote replies never approve a plan or merge.
+Remote replies never approve a plan.
+
+With **Review and merge from the messenger**, the people listed as review approvers can decide a finished candidate from the same channel. When it is ready, the channel gets the task and test results, the number of changed files and lines, the coordinator's summary and a code. Reply with one of:
+
+- `merge CODE` to approve and merge
+- `changes CODE what to change` to send feedback to the coordinator; a new code follows when it is ready again
+- `reject CODE reason` to reject
+
+A code works once, for 24 hours, and only for the candidate it was sent for. Tool request approvers cannot merge unless they are listed here too. The app reads replies every 30 seconds while it is open and a candidate is waiting. If something still needs a person's check, the notice says so and the merge stays in the app. Activity shows who decided. Exported workspace files never carry this list or the on/off choice. A company relay must return these messages in the same signed `messages` list as the coordinator conversation.
 
 For Slack, enable **Send notifications in this workspace**, choose events and save an Incoming Webhook URL from your Slack app. A workspace invitation (`join.slack.com`) is for joining Slack; it is not a webhook and does not connect the application. Use **Send test message** after configuration. Optional inbound decisions or coordinator questions also need a bot token, channel ID and the appropriate approver/talker IDs. Secrets stay on this machine and are not restored by importing shared settings.
 

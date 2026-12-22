@@ -42,7 +42,8 @@ function messengerDialog({q, el, request, notice, epoch, canSave, revision, refr
       template: isWebhook() ? field('template').value : null,
       include_goal: field('goal').checked, decisions: field('decisions').checked,
       slack_channel: field('channel').value.trim() || null,
-      approvers: list('approvers'), conversation: field('conversation').checked, talkers: list('talkers'),
+      approvers: list('approvers'), reviews: field('reviews').checked, mergers: list('mergers'),
+      conversation: field('conversation').checked, talkers: list('talkers'),
     };
   }
   function fill(s) {
@@ -62,6 +63,8 @@ function messengerDialog({q, el, request, notice, epoch, canSave, revision, refr
     field('decisions').checked = s.decisions;
     field('channel').value = s.slack_channel || '';
     field('approvers').value = (s.approvers || []).join(', ');
+    field('reviews').checked = !!s.reviews;
+    field('mergers').value = (s.mergers || []).join(', ');
     field('conversation').checked = !!s.conversation;
     field('talkers').value = (s.talkers || []).join(', ');
   }

@@ -203,7 +203,9 @@ A worker asks to run a command while the operator is away. The linked channel re
 
 ### UC-35 Answer a pending decision from the messenger (planned)
 
-A linked approver presses **Allow** or **Deny** on the message. The application verifies the messenger signature, the approver's link and that the exact request is still pending and unexpired, then records the decision with the messenger identity in the audit log. Plan execution consent and final merge remain desktop-only until separately approved as a requirement. Trace: SF-37.
+A linked approver presses **Allow** or **Deny** on the message. The application verifies the messenger signature, the approver's link and that the exact request is still pending and unexpired, then records the decision with the messenger identity in the audit log. Plan execution consent remains desktop-only. Trace: SF-37.
+
+When a verified candidate waits for review and the workspace allows it (#1385), the channel receives its evidence summary and a code. A listed review approver replies `merge CODE`, `changes CODE <text>` or `reject CODE <reason>`; the application applies it to exactly that candidate and posts the result, or says why it did not. Trace: SF-37 / QAS-217 / DD-234.
 
 ### UC-49 Review Claude capacity
 Status: Amended by UC-87, UC-138, UC-192 (R-97, R-148, R-201).

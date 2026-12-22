@@ -8,6 +8,7 @@ pub mod conversation;
 pub mod detail;
 pub mod events;
 pub mod inbound;
+pub mod review;
 mod secrets;
 mod send;
 mod slack;

@@ -5464,3 +5464,12 @@ Trace: UC-45 / QAS-47 / DD-62.
 - [x] Task: require local dependencies in the prompt, retry typed invalid edges once, and preserve the established handling of earlier phases.
 - [x] Verify: exercise later-phase, unknown, cyclic, unresolved and already-satisfied links with deterministic coordinator subprocesses.
 - [ ] Completed: hand the issue-linked change to Claude for independent review.
+
+### #1385 Review and merge from the messenger
+
+Trace: R-43 / UC-35 / QAS-217 / DD-234.
+
+- [x] Plan: keep merge authority in its own list and setting, bind one code to one candidate, and reuse the Agent Room commands.
+- [x] Task: notice, grammar, decisions, audit and Activity rows, the settings dialog in both languages, the approved mock and the import sanitizer.
+- [x] Verify: real verified runs behind a stand-in Slack cover merge, changes, reject, strangers, used, expired and overtaken codes, changed evidence, Stop and failure replies.
+- [x] Completed: submit the issue-linked change for 0.3.3.0.

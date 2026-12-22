@@ -8,10 +8,14 @@ use std::sync::{
     atomic::{AtomicBool, AtomicU64, Ordering},
 };
 
+mod review;
+
 #[derive(Default)]
 pub(super) struct Talk {
     busy: Arc<AtomicBool>,
     next_poll: AtomicU64,
+    /// A review reply may run a long rework, so it never holds up the conversation.
+    review: review::Reviews,
 }
 
 fn seconds() -> u64 {
@@ -22,6 +26,7 @@ fn seconds() -> u64 {
 
 impl Startup {
     pub(super) fn talk_tick(&self, saved: &mut Saved, chat: Result<serde_json::Value, String>) {
+        self.review_tick(saved);
         let settings = saved.config.messenger.clone();
         if !(settings.enabled && settings.conversation)
             || self.talk.busy.swap(true, Ordering::SeqCst)
