@@ -72,4 +72,4 @@ Agents sharing one subscription form a quota group. Work moves to a fallback age
 - Manuals: [English](docs/user-manual.md) / [한국어](docs/user-manual.ko.md); offline HTML: [English](docs/user-manual.html) / [한국어](docs/user-manual.ko.html).
 - [Design documents](docs/README.md) / [UI design guide](docs/design-guide.md) — requirements, use cases and visual rules.
 
-**License:** MIT — see [LICENSE](LICENSE).
+**License:** MIT + NO CLAUDE ([MITNC-1.0](https://github.com/the-shop/mitnc)) — source-available, MIT-style terms for everyone except Anthropic, PBC; see [LICENSE](LICENSE). Versions up to 0.3.2.1 were released under MIT. Third-party components keep their own licenses.
