@@ -6,7 +6,7 @@ Preserve these texts when distributing. Apache-2.0 components and conjunctions
 retain their Apache notices; dual declarations and alternatives retain their
 available texts. ISC and BSL-1.0 licenses are permissive and their bundled
 copyright and license notices must be preserved. AgentConductor and its AC
-artwork use the root MIT license.
+artwork use the root MIT + NO CLAUDE license (MITNC-1.0).
 
 Git, selected agent CLIs, RTK, Ponytail, Graphify, CocoIndex,
 agentmemory and its optional services are not bundled. Their licenses and account

@@ -4,8 +4,8 @@
 
 R-67 / DD-73 use the existing lowercase AC titlebar mark, forest #23352f, paper
 #f3f5ed and sage #bfd4ad, as the project-owned launcher identity. Titlebars and
-native shells share derived committed assets under src/ui/assets. The root MIT
-license covers this artwork; no provider logo or font file is distributed with it.
+native shells share derived committed assets under src/ui/assets. The root MITNC-1.0
+license (MIT until v0.3.2.1, #1383) covers this artwork; no provider logo or font file is distributed with it.
 
 ## Asset generation
 

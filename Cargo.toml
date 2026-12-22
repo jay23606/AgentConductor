@@ -3,7 +3,7 @@ name = "agentconductor"
 version = "0.3.2"
 default-run = "agentconductor"
 edition = "2024"
-license = "MIT"
+license = "LicenseRef-MITNC-1.0"
 description = "Local CLI subprocess orchestration with review-gated Git integration"
 
 [features]
