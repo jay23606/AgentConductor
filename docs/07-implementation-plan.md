@@ -5483,3 +5483,13 @@ Trace: R-46 / UC-38 / QAS-39 / DD-54.
 - [x] Verify: `tests/plan_prompt_once_1396.cjs` caught the repeated heading and passes in eight browser cases across plans, replans, both themes and both widths. The replan also checks removed task history, change tags and removal of the warning after saving non-overlapping paths.
 - [x] Task: remove the duplicated detail strip and show a warning below the task list only when owned paths overlap. Keep the folded task row and full check arguments in the editor.
 - [ ] Completed: merge the issue-linked change for 0.3.3.1.
+
+
+### #1401 and #1402 Keep step labels and review guidance usable
+
+Trace: DD-222 for the shared stepper; see the #689 review footer verification above.
+
+- [x] Plan: reproduce clipped labels at narrow widths and approval guidance on completed and approved Goals.
+- [x] Task: keep the active tab's full label with accessible names and tooltips on all tabs. Show the approval hint only while awaiting approval, and retain the busy notes.
+- [x] Verify: `tests/step_tabs_geometry.cjs` and `tests/review_footer_runtime.cjs` fail on the prior UI and pass after the fixes.
+- [ ] Completed: merge after independent E2E and screen review.
