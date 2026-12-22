@@ -18,8 +18,8 @@ The checks below already enforce much of the guide and are not duplicated here:
 - `cargo clippy --all-targets --locked -- -D warnings` (default lint groups). These already
   cover `ptr_arg`, `borrowed_box`, `should_implement_trait`, `new_without_default`,
   `len_without_is_empty`, `wrong_self_convention` and `unnecessary_unwrap`.
-- `tests/source_layout.rs`: no authored file above **500 lines** on `main`, and no test body
-  under `src/`. The required target for source and test files is **300 lines** on every branch; the 500-line main gate is transitional. #472 tracks the remaining refactors and the global 300-line enforcement.
+- `tests/source_layout.rs`: no authored source or test file above **300 lines**, and no
+  test body under `src/`.
 
 ## Review rules
 
