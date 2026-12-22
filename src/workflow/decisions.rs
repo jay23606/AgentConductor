@@ -16,6 +16,7 @@ pub const EVENTS: &[&str] = &[
     "amendment",
     "charter",
     "coordinator_request",
+    "messenger_review",
 ];
 const LIMIT: usize = 2000;
 
@@ -147,6 +148,18 @@ fn row(record: &Value) -> Option<Value> {
                 Value::Null,
             )
         }
+        "messenger_review" => (
+            "messenger",
+            text(&p["result"]),
+            String::new(),
+            [&p["sender"], &p["channel"], &p["action"], &p["reason"]]
+                .map(text)
+                .into_iter()
+                .filter(|part| !part.is_empty())
+                .collect::<Vec<_>>()
+                .join(" · "),
+            Value::Null,
+        ),
         "charter" => (
             "charter",
             text(&p["status"]),

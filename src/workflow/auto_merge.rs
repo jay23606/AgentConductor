@@ -54,6 +54,19 @@ pub fn automatic_review_blocked(report: &Report) -> bool {
             })
 }
 
+/// Anything that leaves the candidate for a person at the desktop to judge.
+pub(super) fn delivery_blocked(report: &Report) -> bool {
+    report.error.is_some()
+        || automatic_review_blocked(report)
+        || report.tasks.iter().any(|t| {
+            t.status != "completed"
+                || t.error.is_some()
+                || t.pending_tool.is_some()
+                || t.tool_request.is_some()
+                || t.restriction.is_some()
+        })
+}
+
 fn merge_under_consent(dir: &Path, consent: &serde_json::Value) -> Result<bool, String> {
     {
         let _lock = Lock::acquire(dir)?;
@@ -63,15 +76,7 @@ fn merge_under_consent(dir: &Path, consent: &serde_json::Value) -> Result<bool, 
             || dir
                 .parent()
                 .is_some_and(|p| p.join("phase-chain.stop").exists())
-            || report.error.is_some()
-            || automatic_review_blocked(&report)
-            || report.tasks.iter().any(|t| {
-                t.status != "completed"
-                    || t.error.is_some()
-                    || t.pending_tool.is_some()
-                    || t.tool_request.is_some()
-                    || t.restriction.is_some()
-            })
+            || delivery_blocked(&report)
         {
             if report.state == "waiting_approval" {
                 let reason = if automatic_review_blocked(&report) {

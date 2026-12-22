@@ -84,8 +84,15 @@ const steps = [
       await p.click('start-messenger-test', 'Send test message');
       await p.until(`text(q('start-messenger-result')) === acMessage('startup.test_message_sent')`, 'test message sent');
       if (!fixtures.sent(context).some(l => l.includes('hooks.e2e.invalid'))) throw Error('the fixture curl got no test message');
+      // GitHub #1385: reviews are off until chosen, and the approvers are kept apart from the tool approvers.
+      await p.until(`!q('start-messenger-reviews').checked && q('start-messenger-mergers').value === ''`, 'messenger reviews start off');
+      await p.run(`q('start-messenger-reviews').click(); return true;`);
+      await p.fill('start-messenger-mergers', 'reviewer-1, reviewer-2');
       await confirm(p, 'start-messenger');
       await noticeStarts(p, 'startup.messenger_settings_saved', 'messenger settings saved');
+      await menuItem(p, 'startup.messenger');
+      await p.until(`q('start-messenger').open && q('start-messenger-reviews').checked && q('start-messenger-mergers').value === 'reviewer-1, reviewer-2' && q('start-messenger-approvers').value === ''`, 'review approvers kept');
+      await p.clickSelector('#start-messenger button[value=cancel]', 'close messenger settings');
       return 'rules saved, test message delivered, messenger saved';
     },
   },

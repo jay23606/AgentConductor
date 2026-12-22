@@ -52,7 +52,8 @@ impl Startup {
             && saved.chat_job.is_none()
             && saved.metadata_queue.is_empty()
             && saved.proposal.is_none()
-            && !(saved.config.messenger.enabled && saved.config.messenger.conversation)
+            && !(saved.config.messenger.enabled
+                && (saved.config.messenger.conversation || saved.config.messenger.reviews))
         {
             return;
         }

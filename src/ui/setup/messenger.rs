@@ -22,11 +22,9 @@ impl Startup {
             };
             crate::messenger::payload(&probe, &crate::messenger::sample())?;
         }
-        if settings.approvers.len() > 32
-            || settings
-                .approvers
-                .iter()
-                .any(|a| a.is_empty() || a.len() > 128)
+        if [&settings.approvers, &settings.mergers]
+            .into_iter()
+            .any(|ids| ids.len() > 32 || ids.iter().any(|a| a.is_empty() || a.len() > 128))
         {
             return Err(
                 crate::ui::messages::text("native.approvers_must_be_1_32_non_empty_ids").into(),

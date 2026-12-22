@@ -36,13 +36,22 @@ pub fn save(root: &Path, inbox: &Inbox) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
+/// Tests poll at once; production never sets this.
+fn test_interval() -> Option<u64> {
+    std::env::var("AGENTCONDUCTOR_MESSENGER_POLL_SECONDS")
+        .ok()?
+        .parse()
+        .ok()
+}
+
+/// Seconds between looks at a candidate that waits for a review (DD-234).
+pub fn review_interval() -> u64 {
+    test_interval().unwrap_or(ACTIVE)
+}
+
 /// Seconds until the next poll.
 pub fn interval(inbox: &Inbox, now: u64) -> u64 {
-    // Tests poll at once; production never sets this.
-    if let Some(seconds) = std::env::var("AGENTCONDUCTOR_MESSENGER_POLL_SECONDS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-    {
+    if let Some(seconds) = test_interval() {
         return seconds;
     }
     let busy = inbox.in_flight.is_some() || !inbox.queue.is_empty();
