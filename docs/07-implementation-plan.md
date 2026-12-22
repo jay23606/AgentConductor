@@ -5446,3 +5446,12 @@ Trace: R-196 / UC-187 / QAS-194 / DD-208.
 - [x] Task: reserve room for the footer shadow after the execution progress row; ordinary plan and replan rows have enough space already.
 - [x] Verify the fix: run the browser geometry regression in both themes at normal and compact sizes. The original layout failed in the compact window; all 12 cases pass with the fix.
 - [ ] Completed: finish the local release checks and hand the issue-linked PR to Claude for review.
+
+### #1389 Correct invalid plan dependencies once
+
+Trace: UC-45 / QAS-47 / DD-62.
+
+- [x] Plan: reproduce a later-phase dependency that previously failed without a correction.
+- [x] Task: require local dependencies in the prompt, retry typed invalid edges once, and preserve the established handling of earlier phases.
+- [x] Verify: exercise later-phase, unknown, cyclic, unresolved and already-satisfied links with deterministic coordinator subprocesses.
+- [ ] Completed: hand the issue-linked change to Claude for independent review.

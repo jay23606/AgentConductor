@@ -8,6 +8,28 @@ use std::{
     fs,
     time::{Duration, Instant},
 };
+
+#[tokio::test]
+async fn invalid_dependency_in_next_phase_is_corrected_before_review() {
+    let (root, ui, slug, _) = prepare(true, false, false).await;
+    let mut first: Value =
+        serde_json::from_slice(&fs::read(root.join("reply.json")).unwrap()).unwrap();
+    first["payload"]["tasks"][0]["depends_on"] = json!(["five"]);
+    fs::write(root.join("reply.invalid.json"), first.to_string()).unwrap();
+    let original = fs::read(slug.join("plan/plan.json")).unwrap();
+    action(&ui, "next_phase");
+    let state = settled(&ui);
+    assert_eq!(state["job"]["state"], "completed", "{state}");
+    assert_eq!(state["proposal"]["phase"], "ready");
+    let directory = std::path::Path::new(state["proposal"]["directory"].as_str().unwrap());
+    assert!(directory.join("process-retry").is_dir());
+    let prompt = fs::read_to_string(directory.join("prompt.txt")).unwrap();
+    assert!(prompt.contains("Re-plan ONLY Phase p2"));
+    assert!(prompt.contains("references five"));
+    assert_eq!(fs::read(slug.join("plan/plan.json")).unwrap(), original);
+    drop(ui);
+    fs::remove_dir_all(root).unwrap();
+}
 #[tokio::test]
 async fn changed_phase_waits_for_review_and_original_tasks_are_preserved() {
     let (root, ui, slug, _) = prepare(true, false, false).await;

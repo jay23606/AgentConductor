@@ -6,6 +6,7 @@ the GitHub Release notes for its tag.
 
 ## v0.3.3.0
 
+- Planning retries once when the coordinator returns an unknown, later-phase, or cyclic dependency. If the correction still fails, the error identifies the affected task and dependency (#1389).
 - AgentConductor is now licensed under the MIT + NO CLAUDE License (MITNC-1.0): MIT-style terms for everyone except Anthropic, PBC. It is source-available rather than OSI open source. Versions up to 0.3.2.1 remain under MIT, and third-party components keep their own licenses (#1383).
 - Starting execution keeps its progress message visible above the fixed plan review footer, including in short windows (#1381).
 

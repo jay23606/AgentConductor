@@ -219,21 +219,11 @@ impl Plan {
                 scopes.push(path);
             }
         }
-        let mut done = HashSet::new();
-        while done.len() < self.tasks.len() {
-            let previous = done.len();
-            for task in &self.tasks {
-                if let Some(id) = task.depends_on.iter().find(|id| !ids.contains(id)) {
-                    return Err(format!("task {} has unknown dependency {id}", task.id));
-                }
-                if task.depends_on.iter().all(|id| done.contains(id)) {
-                    done.insert(&task.id);
-                }
+        dependencies::check(&self.tasks).map_err(|error| match error {
+            dependencies::DependencyError::Unknown { task, dependency } => {
+                format!("task {task} has unknown dependency {dependency}")
             }
-            if done.len() == previous {
-                return Err("cyclic task dependencies".into());
-            }
-        }
-        Ok(())
+            dependencies::DependencyError::Cycle { .. } => "cyclic task dependencies".into(),
+        })
     }
 }

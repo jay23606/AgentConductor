@@ -850,6 +850,8 @@ after every task of the previous phase is in `completed/`. When the run's tests 
 phase's task files move to `verification/<phase>/`; after the candidate is merged they move
 to `completed/<phase>/`. Moves are atomic renames.
 
+GitHub #1389: planning and replanning request dependencies within the returned task list. Initial phased plans normalize earlier-phase links, which phase order already satisfies. A typed dependency error names the offending edge and permits one corrective reply before any plan is written. Later-phase references and unknown IDs remain validation errors.
+
 ### DD-63 Progress derived from the tree
 
 `progress(slug_root)` scans the tree: no `plan/plan.json` → *no plan*; analysis only →
