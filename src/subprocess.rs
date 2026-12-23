@@ -4,6 +4,8 @@ pub fn command(program: impl AsRef<OsStr>) -> Command {
     #[cfg(feature = "e2e")]
     let program = e2e_opener(program.as_ref());
     let mut command = Command::new(program);
+    #[cfg(feature = "e2e")]
+    e2e_path(&mut command);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -21,6 +23,16 @@ pub fn attach_parent_console() {
         windows_sys::Win32::System::Console::AttachConsole(
             windows_sys::Win32::System::Console::ATTACH_PARENT_PROCESS,
         );
+    }
+}
+
+/// GitHub #1420: on Windows a bare program name is looked up in the system folders before the
+/// parent's `PATH`, so the e2e fake `curl` was skipped. Setting `PATH` on the child makes the
+/// lookup use the harness `PATH`, which lists the fixture folder first.
+#[cfg(feature = "e2e")]
+fn e2e_path(command: &mut Command) {
+    if let Some(path) = std::env::var_os("PATH") {
+        command.env("PATH", path);
     }
 }
 

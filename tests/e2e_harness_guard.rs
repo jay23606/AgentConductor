@@ -33,6 +33,26 @@ fn the_e2e_feature_is_off_by_default_and_unused_by_ci() {
 }
 
 #[test]
+fn the_e2e_curl_fixture_is_found_before_system_curl() {
+    let subprocess = fs::read_to_string("src/subprocess.rs")
+        .unwrap()
+        .replace("\r\n", "\n");
+    assert!(
+        subprocess.contains("#[cfg(feature = \"e2e\")]\n    e2e_path(&mut command);"),
+        "the e2e PATH must be applied only in the e2e build"
+    );
+    let at = subprocess
+        .find("fn e2e_path(command: &mut Command)")
+        .expect("e2e PATH helper");
+    let body = &subprocess[at..];
+    let body = &body[..body.find("\n}\n").expect("helper body ends")];
+    assert!(
+        body.contains("command.env(\"PATH\", path)"),
+        "the child must receive PATH so the fake curl wins the lookup on Windows"
+    );
+}
+
+#[test]
 fn the_release_binary_has_no_harness_command() {
     let commands = fs::read_to_string("src/commands/memory_ui.rs").unwrap();
     let at = commands.find("\"ui-harness\"").expect("harness command");
